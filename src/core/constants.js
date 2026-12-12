@@ -48,9 +48,9 @@ export const TUNE = {
   heavyCone: 130,
   // lamp / light
   lampMax: 100,
-  lightRadius: 170,       // px at full lamp
-  darkAlpha: 0.90,
-  brazierRadius: 54,
+  lightRadius: 240,       // px at full lamp (brightness pass: was 170)
+  darkAlpha: 0.62,        // ambient dusk, not near-black (was 0.90)
+  brazierRadius: 88,      // corner pools readable (was 54)
   // hitstop (ms)
   stopLight: 60,
   stopHeavy: 95,

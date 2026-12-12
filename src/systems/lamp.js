@@ -22,7 +22,7 @@ export class LampSystem {
     this.brazGlows = extraLights.map((L) =>
       scene.add.image(L.x, L.y, 'glow')
         .setBlendMode(Phaser.BlendModes.ADD).setDepth(1001)
-        .setScale((L.r / 64) * 1.7).setAlpha(0.5));
+        .setScale((L.r / 64) * 1.7).setAlpha(0.42));
 
     // HUD: lantern icon + ember bar (bottom-left), above darkness
     const hx = 20, hy = VIEW.h - 30;
@@ -54,7 +54,7 @@ export class LampSystem {
     // player light — radius follows lamp fraction, flickers like fire
     const lampFrac = Phaser.Math.Clamp(player.lamp / TUNE.lampMax, 0, 1);
     const flick = 1 + 0.045 * Math.sin(this.t * 9.3) + 0.03 * Math.sin(this.t * 23.7 + 1.7);
-    const r = TUNE.lightRadius * (0.45 + 0.55 * lampFrac) * flick;
+    const r = TUNE.lightRadius * (0.58 + 0.42 * lampFrac) * flick;
     let g = ctx.createRadialGradient(player.x, player.y, 0, player.x, player.y, r);
     g.addColorStop(0, 'rgba(0,0,0,1)');
     g.addColorStop(0.5, 'rgba(0,0,0,0.85)');
