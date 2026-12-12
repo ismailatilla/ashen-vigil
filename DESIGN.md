@@ -2,6 +2,7 @@
 
 **v0.6 · 2026-12-12 · Durum: M2b ship — Grave Tender + Pale Warden + Ember Tithes + denge; sıradaki M3 (Eclipse Tide + boss), M1+M1.1+M2a onaylı, kararlar kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
+**Deneysel branch `iso-3d` (v0.4.0-iso):** izometrik 2.5D görünüme geçiş — simülasyon (fizik/AI/çarpışma) top-down dünya koordinatlarında kalır, yalnızca render world→screen projekte eder (2:1 izo). Logic sprite'lar görünmez; her varlığın `view` imgesi her kare aynalanır. Karar bekliyor: main'e merge mi, branch'te mi kalacak.
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
 

@@ -21,7 +21,7 @@
       #rot .sub { font-size: 13px; color: #8a8a94; }
       @media (orientation: portrait) and (pointer: coarse) { #rot { display: flex; } }
     </style>
-    <script type="module" crossorigin src="/ashen-vigil/assets/index-cZ4Cnr3q.js"></script>
+    <script type="module" crossorigin src="/ashen-vigil/assets/index-1IFZB8cp.js"></script>
   </head>
   <body>
     <div id="game"></div>
@@ -31,9 +31,10 @@
       // fullscreen toggle + landscape lock (best-effort; some mobile browsers ignore lock)
       const fsBtn = document.getElementById('fs');
       fsBtn.addEventListener('click', () => {
+        const g = window.__av && window.__av.game;
+        if (!g) return;
         if (!document.fullscreenElement) {
-          const el = document.documentElement;
-          (el.requestFullscreen || el.webkitRequestFullscreen || function(){}).call(el);
+          g.scale.startFullscreen();
           const o = screen.orientation;
           if (o && o.lock) o.lock('landscape').catch(() => {});
         } else if (document.exitFullscreen) { document.exitFullscreen(); }
@@ -41,6 +42,6 @@
       document.addEventListener('fullscreenchange', () => {
         fsBtn.textContent = document.fullscreenElement ? '✕' : '⛶';
       });
-    </script>
+    </script>
   </body>
 </html>
