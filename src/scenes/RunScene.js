@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { VIEW, TUNE } from '../core/constants.js';
 import { buildTextures } from '../art/textures.js';
-import { ISO, isoProject, isoScreenAngle, isoDepth, blockTexture, buildIsoAssets } from '../core/iso.js';
 import { Vigil } from '../entities/player.js';
 import { Husk } from '../entities/enemies/husk.js';
 import { Acolyte } from '../entities/enemies/acolyte.js';
@@ -14,9 +13,6 @@ import { generateRun, makeRng } from '../systems/rooms.js';
 // M2a: one run = 12 seeded single-screen arenas (DESIGN.md §3).
 // Clear the room → exit door opens → descend. The Ember Lamp IS health AND
 // vision — it carries across rooms; lamp oil refills it. Death → Title.
-// ISO (branch iso-3d): simulation stays top-down in world coordinates; ONLY
-// rendering projects world → screen (see core/iso.js). Logic sprites are
-// invisible; `view` images mirror them every frame.
 export class RunScene extends Phaser.Scene {
   constructor() { super('Run'); }
 
@@ -35,11 +31,7 @@ export class RunScene extends Phaser.Scene {
 
     this.physics.world.setBounds(0, 0, VIEW.w, VIEW.h);
     this.cameras.main.setBackgroundColor('#0b0b12');
-    // iso floor: the arena diamond (930×465) anchored at its bbox corner
-    buildIsoAssets(this);
-    const fAnchor = isoProject(0, VIEW.h);
-    const tAnchor = isoProject(0, 0);
-    this.add.image(fAnchor.x, tAnchor.y, 'isoFloor').setOrigin(0).setDepth(0);
+    this.add.tileSprite(VIEW.w / 2, VIEW.h / 2, VIEW.w, VIEW.h, 'floor').setDepth(0);
 
     // persistent groups: colliders bind once, children swap per room
     this.walls = this.physics.add.staticGroup();
@@ -56,28 +48,23 @@ export class RunScene extends Phaser.Scene {
     // destroyed the Vigil on the first hymn hit. Keep physics callbacks free of
     // argument-order assumptions.
 
-    // particles (same feel kit as the chamber; above entities ≤900, under darkness 1000)
+    // particles (same feel kit as the chamber)
     this.sparks = this.add.particles(0, 0, 'spark', {
       speed: { min: 60, max: 240 }, angle: { min: 0, max: 360 },
       scale: { start: 1.3, end: 0 }, alpha: { start: 1, end: 0 },
       lifespan: { min: 180, max: 420 }, blendMode: 'ADD', emitting: false,
-    }).setDepth(990);
+    }).setDepth(900);
     this.dustFx = this.add.particles(0, 0, 'dust', {
       speed: { min: 10, max: 70 }, angle: { min: 0, max: 360 },
       scale: { start: 1, end: 0 }, alpha: { start: 0.7, end: 0 },
       lifespan: { min: 250, max: 520 }, emitting: false,
-    }).setDepth(985);
+    }).setDepth(890);
 
-    // lamp system: braziers projected to screen space; radius compensated
+    // lamp system (fixed corner braziers in every room)
     const braz = [[128, 112], [832, 112], [128, 432], [832, 432]]
-      .map(([x, y]) => {
-        const p = isoProject(x, y);
-        return { x: p.x, y: p.y, r: TUNE.brazierRadius * ISO.S * ISO.LIGHT_K };
-      });
+      .map(([x, y]) => ({ x, y, r: TUNE.brazierRadius }));
     this.lampSys = new LampSystem(this, braz);
     this.lampSys.setLamp(this.player.lamp);
-    // screen-space proxy source for LampSystem (it reads .x/.y/.lamp only)
-    this.lampSrc = { x: VIEW.w / 2, y: VIEW.h / 2, lamp: this.player.lamp };
 
     // HUD
     this.add.text(VIEW.w / 2, 12, 'ASHEN VIGIL · THE ASHEN NAVE', {
@@ -115,8 +102,8 @@ export class RunScene extends Phaser.Scene {
   // ---------- room construction ----------
   buildRoom(i) {
     for (const e of this.enemies || []) e.destroy();
-    for (const p of this.projs || []) this.killProj(p);
-    for (const o of this.oils || []) o.view.destroy();
+    for (const p of this.projs || []) p.destroy();
+    for (const o of this.oils || []) o.destroy();
     for (const d of this.decor || []) d.destroy();
     if (this.altar) { this.altar.destroy(); this.altar = null; }
     if (this.altarGlow) { this.altarGlow.destroy(); this.altarGlow = null; }
@@ -129,46 +116,35 @@ export class RunScene extends Phaser.Scene {
     this.cleared = false;
     window.__av.room = i;
 
-    // perimeter walls + seeded pillar layout. Physics stays top-down and
-    // INVISIBLE; each block gets an extruded iso view (depth-sorted).
+    // perimeter walls + seeded pillar layout
     const T = 32;
-    this.decor = [];
-    const PAL = { top: 0x4a4a55, east: 0x2a2a32, south: 0x1a1a22 };
-    const H = 24;   // extrusion height (screen px)
-    const isoBlock = (cx, cy, w, h, depth) => {
-      const img = this.walls.create(cx, cy, 'wall');
+    const block = (x, y, w, h, key = 'wall') => {
+      const img = this.walls.create(x, y, key);
       img.setDisplaySize(w, h);
       img.body.updateFromGameObject();
-      img.setVisible(false);
-      const bt = blockTexture(this, 'blk_' + w + 'x' + h, w, h, H, PAL.top, PAL.east, PAL.south);
-      const anchor = isoProject(cx - w / 2, cy - h / 2);
-      this.decor.push(this.add.image(anchor.x, anchor.y, bt.key)
-        .setOrigin(bt.originX, bt.originY).setDepth(depth));
+      img.setDepth(y + h / 2);
+      return img;
     };
-    isoBlock(VIEW.w / 2, T / 2, VIEW.w, T, 10);                    // north — behind everything
-    isoBlock(T / 2, VIEW.h / 2, T, VIEW.h - 2 * T, 10);            // west  — behind everything
-    isoBlock(VIEW.w - T / 2, VIEW.h / 2, T, VIEW.h - 2 * T, 950);  // east  — in front (camera side)
-    isoBlock(VIEW.w / 2, VIEW.h - T / 2, VIEW.w, T, 950);          // south — in front (camera side)
-    for (const [px, py, pw, ph] of room.layout) isoBlock(px, py, pw, ph, isoDepth(px, py));
+    block(VIEW.w / 2, T / 2, VIEW.w, T);
+    block(VIEW.w / 2, VIEW.h - T / 2, VIEW.w, T);
+    block(T / 2, VIEW.h / 2, T, VIEW.h - 2 * T);
+    block(VIEW.w - T / 2, VIEW.h / 2, T, VIEW.h - 2 * T);
+    for (const [px, py, pw, ph] of room.layout) block(px, py, pw, ph, 'pillar');
 
     // decor: corner braziers (visual; their light lives in LampSystem)
+    this.decor = [];
     for (const [bx, by] of [[128, 112], [832, 112], [128, 432], [832, 432]]) {
-      const p = isoProject(bx, by);
-      this.decor.push(this.add.image(p.x, p.y, 'brazier').setScale(1.5 * ISO.VIEW_K).setDepth(isoDepth(bx, by)));
+      this.decor.push(this.add.image(bx, by, 'brazier').setScale(1.5).setDepth(by + 8));
     }
 
     // doors: left entry arch (visual) + right exit (opens on clear)
-    const eIn = isoProject(26, 270);
-    this.decor.push(this.add.image(eIn.x, eIn.y, 'door').setScale(ISO.VIEW_K)
-      .setDepth(isoDepth(26, 270)).setFlipX(true));
-    const eOut = isoProject(VIEW.w - 26, 270);
-    this.doorExit = this.add.image(eOut.x, eOut.y, 'door').setScale(ISO.VIEW_K).setDepth(960);
-    this.doorBeacon = this.add.image(eOut.x, eOut.y, 'glow')
+    this.decor.push(this.add.image(26, 270, 'door').setDepth(298).setFlipX(true));
+    this.doorExit = this.add.image(VIEW.w - 26, 270, 'door').setDepth(298);
+    this.doorBeacon = this.add.image(VIEW.w - 26, 270, 'glow')
       .setBlendMode(Phaser.BlendModes.ADD).setDepth(1002).setScale(0.55).setAlpha(0.28);
-    this.doorGlow = this.add.image(eOut.x, eOut.y, 'glow')
+    this.doorGlow = this.add.image(VIEW.w - 26, 270, 'glow')
       .setBlendMode(Phaser.BlendModes.ADD).setDepth(1002).setScale(1.5).setAlpha(0);
     this.decor.push(this.doorExit, this.doorBeacon, this.doorGlow);
-    this.doorW = { x: VIEW.w - 26, y: 270 };   // world anchor for distance checks
 
     // enemies
     this.enemies = [];
@@ -181,22 +157,18 @@ export class RunScene extends Phaser.Scene {
       this.enemyGroup.add(inst);
     }
 
-    // lamp oil pickups (wrapper: world coords + iso view)
-    this.oils = room.oil.map(([ox, oy]) => {
-      const p = isoProject(ox, oy);
-      return { wx: ox, wy: oy, view: this.add.image(p.x, p.y, 'oil').setScale(2 * ISO.VIEW_K).setDepth(isoDepth(ox, oy)) };
-    });
+    // lamp oil pickups
+    this.oils = room.oil.map(([ox, oy]) =>
+      this.add.image(ox, oy, 'oil').setScale(2).setDepth(oy));
 
     // Ember Tithe altar (M2b §4.1): enemy-free room; offer lamp % for a reward
     this.titheDone = false;
     if (room.type === 'tithe' && room.altar) {
       const [ax, ay] = room.altar;
-      const p = isoProject(ax, ay);
-      this.altarW = { x: ax, y: ay };
-      this.altar = this.add.image(p.x, p.y, 'altar').setScale(2 * ISO.VIEW_K).setDepth(isoDepth(ax, ay));
-      this.altarGlow = this.add.image(p.x, p.y - 16, 'glow')
+      this.altar = this.add.image(ax, ay, 'altar').setScale(2).setDepth(ay);
+      this.altarGlow = this.add.image(ax, ay - 16, 'glow')
         .setBlendMode(Phaser.BlendModes.ADD).setScale(0.5).setAlpha(0.5).setDepth(1001);
-      this.altarText = this.add.text(p.x, p.y - 60, '', {
+      this.altarText = this.add.text(ax, ay - 60, '', {
         fontFamily: 'monospace', fontSize: '10px', color: '#ffd27a',
       }).setOrigin(0.5).setDepth(2000);
     } else {
@@ -234,8 +206,7 @@ export class RunScene extends Phaser.Scene {
       const hy = p.y + Math.sin(p.facing) * Math.min(dist, range);
       const mult = this.player.dmgMult || 1;   // ember zeal (tithe reward)
       e.hit(dmg * mult, Math.cos(p.facing), Math.sin(p.facing), kb, heavy);
-      const hp = isoProject(hx, hy);
-      this.sparks.explode(heavy ? 16 : 9, hp.x, hp.y);
+      this.sparks.explode(heavy ? 16 : 9, hx, hy);
       hits++;
     }
     if (hits > 0) {
@@ -246,11 +217,10 @@ export class RunScene extends Phaser.Scene {
   }
 
   spawnSlash(player, heavy) {
-    const p = isoProject(player.x, player.y);
-    const s = this.add.image(p.x, p.y, 'slash')
-      .setBlendMode(Phaser.BlendModes.ADD).setDepth(995)
-      .setRotation(isoScreenAngle(player.facing))
-      .setScale((heavy ? 0.62 : 0.42) * ISO.VIEW_K).setAlpha(0.95);
+    const s = this.add.image(player.x, player.y, 'slash')
+      .setBlendMode(Phaser.BlendModes.ADD).setDepth(900)
+      .setRotation(player.facing)
+      .setScale(heavy ? 0.62 : 0.42).setAlpha(0.95);
     if (heavy) s.setTint(0xffd27a);
     this.tweens.add({
       targets: s, scale: s.scale * 1.3, alpha: 0,
@@ -260,42 +230,28 @@ export class RunScene extends Phaser.Scene {
 
   spawnProj(x, y, angle, speed, dmg) {
     const p = this.projGroup.create(x, y, 'proj');
-    p.setVisible(false);                       // logic only — view renders
+    p.setBlendMode(Phaser.BlendModes.ADD).setDepth(1002).setScale(1.7);
     p.body.setAllowGravity(false);
     p.setVelocity(Math.cos(angle) * speed, Math.sin(angle) * speed);
     p.dieAt = this.time.now + TUNE.acolyte.projLife * 1000;
     p.dmg = dmg;
-    const pv = isoProject(x, y);
-    p.view = this.add.image(pv.x, pv.y, 'proj')
-      .setBlendMode(Phaser.BlendModes.ADD).setDepth(1002).setScale(1.7 * ISO.VIEW_K);
     this.projs.push(p);
     return p;
-  }
-
-  killProj(p) {
-    if (p.view) { p.view.destroy(); p.view = null; }
-    p.destroy();
   }
 
   onEnemyKilled(enemy) {
     // oil drop — generosity over stinginess (§9.3)
     if (this.rng() < TUNE.oilDropChance) {
-      const p = isoProject(enemy.x, enemy.y);
-      this.oils.push({
-        wx: enemy.x, wy: enemy.y,
-        view: this.add.image(p.x, p.y, 'oil').setScale(2 * ISO.VIEW_K).setDepth(isoDepth(enemy.x, enemy.y)),
-      });
+      this.oils.push(this.add.image(enemy.x, enemy.y, 'oil').setScale(2).setDepth(enemy.y));
     }
   }
 
-  burst(x, y, n) { const p = isoProject(x, y); this.sparks.explode(n, p.x, p.y); }
-  dustPuff(x, y, n) { const p = isoProject(x, y); this.dustFx.explode(n, p.x, p.y); }
+  burst(x, y, n) { this.sparks.explode(n, x, y); }
+  dustPuff(x, y, n) { this.dustFx.explode(n, x, y); }
 
   ghost(player) {
-    const p = isoProject(player.x, player.y);
-    const g = this.add.image(p.x, p.y, player.view.texture.key)
-      .setScale(player.view.scaleX).setDepth(player.view.depth - 1)
-      .setAlpha(0.4).setTint(0x2a1a3a);
+    const g = this.add.image(player.x, player.y, player.texture.key)
+      .setScale(player.scaleX).setDepth(player.depth - 1).setAlpha(0.4).setTint(0x2a1a3a);
     this.tweens.add({ targets: g, alpha: 0, duration: 280, onComplete: () => g.destroy() });
   }
 
@@ -304,11 +260,10 @@ export class RunScene extends Phaser.Scene {
   tryTithe(time) {
     if (!this.altar || this.titheDone || this.over || this.transitioning) return;
     const p = this.player;
-    if (Phaser.Math.Distance.Between(p.x, p.y, this.altarW.x, this.altarW.y) > 90) return;
+    if (Phaser.Math.Distance.Between(p.x, p.y, this.altar.x, this.altar.y) > 90) return;
     const pay = Math.ceil(p.lamp * TUNE.tithe.offerPct);
     if (p.lamp - pay < 10) {
-      const wp = isoProject(p.x, p.y);
-      const warn = this.add.text(wp.x, wp.y - 30, 'too little ember to offer', {
+      const warn = this.add.text(p.x, p.y - 30, 'too little ember to offer', {
         fontFamily: 'monospace', fontSize: '10px', color: '#d94f2b',
       }).setOrigin(0.5).setDepth(2001);
       this.tweens.add({ targets: warn, alpha: 0, duration: 1200, onComplete: () => warn.destroy() });
@@ -318,7 +273,7 @@ export class RunScene extends Phaser.Scene {
     this.lampSys.setLamp(p.lamp);
     this.titheDone = true;
     this.altar.setAlpha(0.45);
-    this.burst(this.altarW.x, this.altarW.y - 16, 16);
+    this.burst(this.altar.x, this.altar.y - 16, 16);
     let msg;
     if (this.rng() < 0.5) {
       const back = Math.round(pay * TUNE.tithe.healMul);
@@ -356,7 +311,7 @@ export class RunScene extends Phaser.Scene {
     this.cleared = true;
     this.doorGlow.setAlpha(0.8);
     this.doorExit.setTint(0xffd27a);
-    this.burst(this.doorW.x, this.doorW.y, 12);
+    this.burst(this.doorExit.x, this.doorExit.y, 12);
   }
 
   nextRoom() {
@@ -431,48 +386,38 @@ export class RunScene extends Phaser.Scene {
     ts.light = ts.heavy = ts.dodge = false;   // consume edge-triggered touch flags
     this.mouseLight = false;
     this.mouseHeavy = false;
-    // ISO: movement intent is SCREEN-space → rotate 45° into world intent
-    const smx = input.moveX, smy = input.moveY;
-    this.inputMoveX = (smx + smy) * 0.7071;
-    this.inputMoveY = (smy - smx) * 0.7071;
-
-    // lamp source = projected player position (screen space)
-    const pv = isoProject(this.player.x, this.player.y);
-    this.lampSrc.x = pv.x; this.lampSrc.y = pv.y; this.lampSrc.lamp = this.player.lamp;
+    this.inputMoveX = input.moveX;
+    this.inputMoveY = input.moveY;
 
     if (Phaser.Input.Keyboard.JustDown(k.ESC)) { this.scene.start('Title'); return; }
     if (Phaser.Input.Keyboard.JustDown(k.E)) this.tryTithe(time);
 
     // hitstop: world freezes, lamp flicker continues
     if (time < this.freezeUntil) {
-      this.lampSys.update(this.lampSrc, dt);
+      this.lampSys.update(this.player, dt);
       return;
     }
 
     this.player.update(time, dt, input);
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      if (e.tickKB(dt)) { e.syncIsoView(); continue; }   // knockback window owns the enemy
+      if (e.tickKB(dt)) continue;            // knockback window owns the enemy
       e.updateAI(time, dt, this.player);
-      e.syncIsoView();
     }
-    this.lampSys.update(this.lampSrc, dt);
 
     // projectiles: player hit (distance), then lifetime + bounds cleanup
     for (let i = this.projs.length - 1; i >= 0; i--) {
       const p = this.projs[i];
-      if (!p.active) { this.killProj(p); this.projs.splice(i, 1); continue; }
-      const pp = isoProject(p.x, p.y);
-      p.view.setPosition(pp.x, pp.y);
+      if (!p.active) { this.projs.splice(i, 1); continue; }
       if (Phaser.Math.Distance.Between(p.x, p.y, this.player.x, this.player.y) < 16) {
         this.damagePlayer(p.dmg || 10, time);
         this.burst(p.x, p.y, 6);
-        this.killProj(p);
+        p.destroy();
         this.projs.splice(i, 1);
         continue;
       }
       if (time > p.dieAt || p.x < -24 || p.x > VIEW.w + 24 || p.y < -24 || p.y > VIEW.h + 24) {
-        this.killProj(p);
+        p.destroy();
         this.projs.splice(i, 1);
       }
     }
@@ -480,13 +425,13 @@ export class RunScene extends Phaser.Scene {
     // oil pickups (walk-over)
     for (let i = this.oils.length - 1; i >= 0; i--) {
       const o = this.oils[i];
-      o.view.setDepth(isoDepth(o.wx, o.wy));
-      o.view.setScale(2 * ISO.VIEW_K * (1 + 0.05 * Math.sin(time / 240 + i * 2.1)));
-      if (Phaser.Math.Distance.Between(o.wx, o.wy, this.player.x, this.player.y) < 22) {
+      o.setDepth(o.y);
+      o.setScale(2 + 0.1 * Math.sin(time / 240 + i * 2.1));
+      if (Phaser.Math.Distance.Between(o.x, o.y, this.player.x, this.player.y) < 22) {
         this.player.lamp = Math.min(TUNE.lampMax, this.player.lamp + TUNE.oilHeal);
         this.lampSys.setLamp(this.player.lamp);
-        this.burst(o.wx, o.wy, 8);
-        o.view.destroy();
+        this.burst(o.x, o.y, 8);
+        o.destroy();
         this.oils.splice(i, 1);
       }
     }
@@ -497,7 +442,7 @@ export class RunScene extends Phaser.Scene {
     if (!this.cleared && alive === 0) this.openDoor();
     if (this.cleared && !this.transitioning) {
       this.doorGlow.setAlpha(0.55 + 0.2 * Math.sin(time / 200));
-      if (Phaser.Math.Distance.Between(this.doorW.x, this.doorW.y, this.player.x, this.player.y) < 46) {
+      if (Phaser.Math.Distance.Between(this.doorExit.x, this.doorExit.y, this.player.x, this.player.y) < 46) {
         this.nextRoom();
       }
     }
@@ -507,7 +452,7 @@ export class RunScene extends Phaser.Scene {
       this.burst(this.player.x, this.player.y, 6);
     }
     if (this.altarText) {
-      const near = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.altarW.x, this.altarW.y) < 90;
+      const near = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.altar.x, this.altar.y) < 90;
       const want = (!this.titheDone && near)
         ? (this.touch.enabled ? 'tap the altar · offer 25% of lamp' : 'press E · offer 25% of lamp')
         : '';

@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { TUNE } from '../core/constants.js';
-import { ISO, isoProject, isoScreenAngle, isoDepth } from '../core/iso.js';
 
 // The Vigil — last ember-bearer. M1 state machine: idle/walk/dodge/light/heavy.
 // Feel rules (DESIGN.md §9.3, Hades-forgiving): inputs are buffered, never eaten;
@@ -10,23 +9,13 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, 'vigil0');
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setScale(2);                        // 12×16 art → 24×32 world px (logic, invisible)
+    this.setScale(2);                        // 12×16 art → 24×32 world px
     this.setDepth(10);
     this.body.setSize(8, 12).setOffset(2, 3);
     this.setCollideWorldBounds(true);
-    this.setVisible(false);                 // ISO: logic sprite invisible; view renders
 
-    const p0 = isoProject(x, y);
-    this.view = scene.add.image(p0.x, p0.y, 'vigil0').setScale(2 * ISO.VIEW_K);
-    this.shadow = scene.add.image(p0.x, p0.y + 10, 'shadow').setScale(1.2);
-    this.lantern = scene.add.image(p0.x, p0.y, 'lantern').setScale(2 * ISO.VIEW_K);
-    this.blade = scene.add.image(p0.x, p0.y, 'blade').setScale(2 * ISO.VIEW_K);
-    this.once('destroy', () => {
-      if (this.view) this.view.destroy();
-      if (this.shadow) this.shadow.destroy();
-      if (this.lantern) this.lantern.destroy();
-      if (this.blade) this.blade.destroy();
-    });
+    this.lantern = scene.add.image(x, y, 'lantern').setScale(2);
+    this.blade = scene.add.image(x, y, 'blade').setScale(2);
 
     this.state = 'idle';
     this.stateT = 0;
@@ -208,17 +197,13 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
-  // ---------- visuals (iso: world logic → projected view space) ----------
+  // ---------- visuals ----------
   syncVisuals(time) {
     const a = this.facing;
-    const d = isoDepth(this.x, this.y);
-    const pv = isoProject(this.x, this.y);
-
-    // lantern trails behind-side (world offset → projected)
+    // lantern trails behind-side
     const la = a + 2.5;
-    const lp = isoProject(this.x + Math.cos(la) * 15, this.y + Math.sin(la) * 15 + 2);
-    this.lantern.setPosition(lp.x, lp.y);
-    this.lantern.setDepth(d + 4);
+    this.lantern.setPosition(this.x + Math.cos(la) * 15, this.y + Math.sin(la) * 15 + 2);
+    this.lantern.setDepth(this.y + 7);
 
     // blade: idle at facing side; sweep during light swings; raised during heavy windup
     let br = 16, brot = a + Math.PI / 2;
@@ -244,21 +229,13 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     } else {
       this.blade.clearTint();
     }
-    const bp = isoProject(this.x + Math.cos(a) * br, this.y + Math.sin(a) * br);
-    this.blade.setPosition(bp.x, bp.y);
-    this.blade.setRotation(isoScreenAngle(brot));
-    this.blade.setDepth(d + 5);
+    this.blade.setPosition(this.x + Math.cos(a) * br, this.y + Math.sin(a) * br);
+    this.blade.setRotation(brot);
+    this.blade.setDepth(this.y + 9);
 
-    // view mirror: position, depth, texture, scale, alpha, tint
+    // y-sort + i-frame shimmer
+    this.setDepth(this.y + 8);
+    this.setTint(this.dmgMult > 1 ? 0xffe0b0 : 0xffffff);   // zeal warm glow
     if (this.state !== 'dodge') this.setAlpha(time < this.iframesUntil ? 0.8 : 1);
-    this.view.setPosition(pv.x, pv.y);
-    this.view.setDepth(d);
-    this.view.setScale(this.scaleX * ISO.VIEW_K);
-    this.view.setTexture(this.texture.key);
-    this.view.setAlpha(this.alpha);
-    this.shadow.setPosition(pv.x, pv.y + 12);
-    this.shadow.setDepth(d - 1);
-    if (this.tintFill) this.view.setTintFill(this.tintTopLeft);
-    else this.view.setTint(this.dmgMult > 1 ? 0xffe0b0 : 0xffffff);
   }
 }

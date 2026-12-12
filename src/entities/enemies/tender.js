@@ -42,7 +42,7 @@ export class Tender extends Enemy {
     } else if (this.phase === 'tell') {
       this.body.setVelocity(0, 0);
       this.setAlpha(0.7 + 0.3 * Math.sin(time / 55));      // flare pulse = the tell
-      this.tellGlow.setPosition(this.view.x, this.view.y);      // growing warm ring
+      this.tellGlow.setPosition(this.x, this.y);           // growing warm ring
       this.tellGlow.setAlpha(0.3 + 0.18 * Math.sin(time / 70));
       this.tellGlow.setScale(0.4 + 0.1 * Math.sin(time / 70));
       if (time >= this.phaseUntil) {

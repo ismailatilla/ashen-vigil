@@ -30,7 +30,7 @@ export class Husk extends Enemy {
       ny * sp + nx * Math.sin(this.wobble) * sp * 0.25,
     );
     this.setDepth(this.y);
-    this.eyeGlow.setPosition(this.view.x, this.view.y - 5);
+    this.eyeGlow.setPosition(this.x, this.y - 4);
     this.eyeGlow.setAlpha(0.5 + 0.14 * Math.sin(time / 180 + this.wobble));
     // contact damage (player i-frames checked scene-side)
     if (d < this.tune.touchR + 8 && time > this.touchAt) {
