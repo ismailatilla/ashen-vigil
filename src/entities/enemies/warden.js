@@ -33,7 +33,7 @@ export class Warden extends Enemy {
     if (d > t.keepDist) this.body.setVelocity(nx * sp, ny * sp);
     else this.body.setVelocity(0, 0);
     this.setDepth(this.y);
-    this.shieldGlow.setPosition(this.x, this.y - 2);
+    this.shieldGlow.setPosition(this.view.x, this.view.y - 3);
     this.shieldGlow.setAlpha(this.shielded ? 0.52 + 0.14 * Math.sin(time / 300) : 0);
 
     if (d < t.touchR + 8 && time > this.touchAt) {
