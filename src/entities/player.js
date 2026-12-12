@@ -68,8 +68,9 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    // --- hit-dash: landing a hit schedules a dash ~0.1s later toward the
-    // held keys. A buffered manual dodge wins (the player wants i-frames).
+    // --- hit-dash: landing a hit schedules a dash after TUNE.hitDashDelay,
+    // toward whatever keys are held at THAT moment. A buffered manual dodge
+    // wins (the player wants i-frames).
     if (this.pendingDashT > 0) {
       this.pendingDashT -= dt;
       if (this.pendingDashT <= 0) {
@@ -191,7 +192,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       const hits = this.scene.applyArcHit(
         TUNE.lightRange[this.hitIdx], TUNE.lightCone[this.hitIdx],
         TUNE.lightDmg[this.hitIdx], 190, TUNE.stopLight, false);
-      if (hits > 0) this.pendingDashT = 0.1;   // dash ~0.1s after the hit lands
+      if (hits > 0) this.pendingDashT = TUNE.hitDashDelay;   // dash TUNE.hitDashDelay after the hit
     }
     if (this.stateT >= TUNE.lightTimes[this.hitIdx]) {
       this.state = 'idle';
@@ -224,7 +225,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       this.swingHit = true;
       this.blade.clearTint();
       const hits = this.scene.applyArcHit(TUNE.heavyRange, TUNE.heavyCone, TUNE.heavyDmg, 320, TUNE.stopHeavy, true);
-      if (hits > 0) this.pendingDashT = 0.1;   // dash ~0.1s after the hit lands
+      if (hits > 0) this.pendingDashT = TUNE.hitDashDelay;   // dash TUNE.hitDashDelay after the hit
       this.scene.spawnSlash(this, true);
       this.body.setVelocity(Math.cos(this.facing) * 200, Math.sin(this.facing) * 200);
       this.followT = 0.12;

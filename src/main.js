@@ -13,7 +13,7 @@ window.addEventListener('error', (e) => {
 });
 window.addEventListener('unhandledrejection', (e) => errLog.push('promise: ' + String(e.reason)));
 
-export const VERSION = '0.3.1';
+export const VERSION = '0.3.2';
 window.__av = { version: VERSION, scene: 'boot' };
 
 const game = new Phaser.Game({

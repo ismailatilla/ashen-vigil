@@ -32,6 +32,7 @@ export const TUNE = {
   dodgeTime: 0.30,         // s
   dodgeIFrames: 0.26,      // s
   dodgeCD: 0.70,           // s
+  hitDashDelay: 0.2,       // s after a landed hit → dash toward keys held at that moment
   // light combo — 3 hits
   lightTimes:  [0.24, 0.24, 0.34],  // swing durations (s)
   lightDmg:    [10, 10, 16],
