@@ -53,7 +53,7 @@ export class TitleScene extends Phaser.Scene {
       fontFamily: 'monospace', fontSize: '15px', color: '#ffd27a',
     }).setOrigin(0.5);
 
-    const press = this.add.text(W / 2, H / 2 + 146, 'press any key', {
+    const press = this.add.text(W / 2, H / 2 + 146, 'press any key · or tap', {
       fontFamily: 'monospace', fontSize: '12px', color: '#8a8a94',
     }).setOrigin(0.5);
     this.tweens.add({ targets: press, alpha: 0.25, duration: 900, yoyo: true, repeat: -1 });

@@ -4,6 +4,7 @@ import { buildTextures } from '../art/textures.js';
 import { Vigil } from '../entities/player.js';
 import { Dummy } from '../entities/dummy.js';
 import { LampSystem } from '../systems/lamp.js';
+import { TouchControls } from '../systems/touch.js';
 
 // M1 test chamber: movement + dodge + strike feel + Ember Lamp light.
 // Precursor to RunScene (M2). All feel values live in core/constants.js.
@@ -84,9 +85,13 @@ export class ChamberScene extends Phaser.Scene {
     this.mouseHeavy = false;
     if (this.input.mouse) this.input.mouse.disableContextMenu();
     this.input.on('pointerdown', (p) => {
+      if (p.wasTouch) return;               // touch uses on-screen controls
       if (p.leftButtonDown()) this.mouseLight = true;
       else if (p.rightButtonDown()) this.mouseHeavy = true;
     });
+
+    // M1.1 mobile: virtual joystick + action buttons (touch devices only)
+    this.touch = new TouchControls(this);
 
     this.inputMoveX = 0;
     this.inputMoveY = 0;
@@ -144,13 +149,15 @@ export class ChamberScene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(delta, 50) / 1000;
     const k = this.keys;
+    const ts = this.touch.state;
     const input = {
-      moveX: ((k.D.isDown || k.RIGHT.isDown) ? 1 : 0) - ((k.A.isDown || k.LEFT.isDown) ? 1 : 0),
-      moveY: ((k.S.isDown || k.DOWN.isDown) ? 1 : 0) - ((k.W.isDown || k.UP.isDown) ? 1 : 0),
-      light: Phaser.Input.Keyboard.JustDown(k.J) || this.mouseLight,
-      heavy: Phaser.Input.Keyboard.JustDown(k.K) || this.mouseHeavy,
-      dodge: Phaser.Input.Keyboard.JustDown(k.SPACE) || Phaser.Input.Keyboard.JustDown(k.SHIFT),
+      moveX: ts.moveX || ((k.D.isDown || k.RIGHT.isDown) ? 1 : 0) - ((k.A.isDown || k.LEFT.isDown) ? 1 : 0),
+      moveY: ts.moveY || ((k.S.isDown || k.DOWN.isDown) ? 1 : 0) - ((k.W.isDown || k.UP.isDown) ? 1 : 0),
+      light: Phaser.Input.Keyboard.JustDown(k.J) || this.mouseLight || ts.light,
+      heavy: Phaser.Input.Keyboard.JustDown(k.K) || this.mouseHeavy || ts.heavy,
+      dodge: Phaser.Input.Keyboard.JustDown(k.SPACE) || Phaser.Input.Keyboard.JustDown(k.SHIFT) || ts.dodge,
     };
+    ts.light = ts.heavy = ts.dodge = false;   // consume edge-triggered touch flags
     this.mouseLight = false;
     this.mouseHeavy = false;
     this.inputMoveX = input.moveX;

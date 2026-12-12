@@ -5,13 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Ashen Vigil</title>
     <style>
-      html, body { margin: 0; padding: 0; background: #0a0a0f; overflow: hidden; height: 100%; }
-      #game { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
-      canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+      html, body { margin: 0; padding: 0; background: #0a0a0f; overflow: hidden; height: 100%;
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      #game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+      canvas { image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; }
+      #fs { position: fixed; z-index: 30;
+        top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right));
+        width: 42px; height: 42px; border-radius: 10px; border: 1px solid rgba(255,210,122,0.4);
+        background: rgba(26,20,32,0.7); color: #ffd27a; font-size: 20px; cursor: pointer; }
+      #fs:active { background: rgba(42,32,48,0.9); }
+      #rot { display: none; position: fixed; inset: 0; z-index: 40; background: #0a0a0f;
+        color: #e8e0d0; font-family: monospace; text-align: center;
+        flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+      #rot .big { font-size: 46px; color: #ffd27a; }
+      #rot .sub { font-size: 13px; color: #8a8a94; }
+      @media (orientation: portrait) and (pointer: coarse) { #rot { display: flex; } }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <button id="fs" title="fullscreen">⛶</button>
+    <div id="rot"><div class="big">↻</div><div>Rotate your device</div><div class="sub">Ashen Vigil plays in landscape</div></div>
+    <script>
+      // fullscreen toggle + landscape lock (best-effort; some mobile browsers ignore lock)
+      const fsBtn = document.getElementById('fs');
+      fsBtn.addEventListener('click', () => {
+        const g = window.__av && window.__av.game;
+        if (!g) return;
+        if (!document.fullscreenElement) {
+          g.scale.startFullscreen();
+          const o = screen.orientation;
+          if (o && o.lock) o.lock('landscape').catch(() => {});
+        } else if (document.exitFullscreen) { document.exitFullscreen(); }
+      });
+      document.addEventListener('fullscreenchange', () => {
+        fsBtn.textContent = document.fullscreenElement ? '✕' : '⛶';
+      });
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

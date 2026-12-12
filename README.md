@@ -3,7 +3,7 @@
 > Top-down action roguelite in a kingdom sealed mid-eclipse.
 > Carry the last ember down the ash strata — or let the world stay hushed.
 
-**Status:** M1 — chamber feel (movement + dodge + strike + Ember Lamp light). Design locked — see [DESIGN.md](DESIGN.md) (§9 decisions: concept A, new world Vespera, Hades-forgiving difficulty, EN text, 15-25 min runs).
+**Status:** M1 shipped — chamber feel (movement + dodge + strike + Ember Lamp light) + M1.1 mobile (touch controls, fullscreen). Design locked — see [DESIGN.md](DESIGN.md) (§9 decisions: concept A, new world Vespera, Hades-forgiving difficulty, EN text, 15-25 min runs).
 
 - **Tech:** Phaser 3 + Vite · plain ES modules · procedural pixel art · Web Audio synth · zero-cost stack (MIT)
 - **Play:** https://ismailatilla.github.io/ashen-vigil/ (after first deploy)
@@ -20,7 +20,7 @@ npm run build    # → docs/  (GitHub Pages serves main/docs)
 ## Controls (planned)
 
 - **Keyboard:** WASD/arrows move · J or mouse = light attack · K = heavy · Space = dodge · Esc = pause
-- **Touch:** virtual joystick + 3 buttons (mobile-first, like Ashes of the Eclipse Blade)
+- **Touch (mobile):** left half = floating virtual joystick · right side = LIGHT / HEAVY / DODGE buttons · ⛶ (top-right) = fullscreen · play in landscape
 
 ## Sibling project
 

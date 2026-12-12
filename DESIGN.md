@@ -1,6 +1,6 @@
 # ASHEN VIGIL — Tasarım Dokümanı
 
-**v0.2 · 2026-12-12 · Durum: M1 in progress — v0.1 kararları kilitli (yaşayan spec)**
+**v0.3 · 2026-12-12 · Durum: M1 + M1.1 (mobil touch/fullscreen) ship — kararlar kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
@@ -141,7 +141,7 @@ ashen-vigil/
     art/textures.js    ← prosedürel pixel-art texture factory (harici asset yok)
     data/              ← M2+: cinders/weapons/enemies/rooms/lore/ascensions
     audio/             ← M5: synth.js (SFX), ambient.js
-    ui/                ← M2+: hud.js, menus.js, touch.js (M1 klavye-only)
+    ui/                ← M2+: hud.js, menus.js; touch.js = M1.1 mobil kontroller (sanal joystick + LIGHT/HEAVY/DODGE)
 ```
 
 ---
@@ -160,6 +160,7 @@ Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 
 - **M0** ✅ — repo, tasarım dokümanı, title scaffold, Pages canlı (2026-12-12)
 - **M1** ⟳ — hareket + dodge + strike feel (boş test odası), lamba ışığı render. **Kapı: "feel" onayın.**
+- **M1.1** ✅ (2026-12-12) — mobil: floating sanal joystick (sol yarı) + LIGHT/HEAVY/DODGE edge-triggered dokunuş butonları (sağ), `input.activePointers: 3` çoklu dokunuş, DOM fullscreen butonu (⛶) + landscape lock denemesi, portrait+coarse pointer'da "rotate device" overlay, `touch-action: none` + safe-area. Sürüm 0.1.1-m1.
 - **M2** — oda üretimi + 4 düşman tipi + dövüş döngüsü + tithes.
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.

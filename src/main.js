@@ -12,7 +12,7 @@ window.addEventListener('error', (e) => {
 });
 window.addEventListener('unhandledrejection', (e) => errLog.push('promise: ' + String(e.reason)));
 
-export const VERSION = '0.1.0-m1';
+export const VERSION = '0.1.1-m1';
 window.__av = { version: VERSION, scene: 'boot' };
 
 const game = new Phaser.Game({
@@ -22,6 +22,7 @@ const game = new Phaser.Game({
   height: 540,
   backgroundColor: '#0a0a0f',
   pixelArt: true,
+  input: { activePointers: 3 },
   physics: { default: 'arcade', arcade: { debug: false } },
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [TitleScene, ChamberScene],
