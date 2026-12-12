@@ -30,6 +30,9 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     this.swingHit = false;
     this.lungeT = 0;
     this.lungeSp = 0;
+    this.pendingDashT = 0;               // hit-dash: seconds until the earned dash fires
+    this.dodgeBufT = 0;                  // buffered dodge (s of game time — pauses in hitstop), never eaten
+    this.now = 0;                        // scene time, refreshed every update()
     this.followT = 0;
     this.walkT = 0;
     this.ghostT = 0;
@@ -40,7 +43,9 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
   }
 
   update(time, dt, input) {
+    this.now = time;
     this.stateT += dt;
+    if (this.dodgeBufT > 0) this.dodgeBufT -= dt;   // game-time buffer (hitstop-safe)
     if (input.moveX || input.moveY) this.lastMove.set(input.moveX, input.moveY);
 
     // --- buffered presses (never eaten)
@@ -58,6 +63,18 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       if (this.state === 'idle' || this.state === 'walk') this.startDodge(time);
       else if (this.state === 'light' && this.stateT > TUNE.lightTimes[this.hitIdx] * 0.55) {
         this.startDodge(time);               // late dodge-cancel (forgiving)
+      } else {
+        this.dodgeBufT = 0.6;              // buffered — fires on the first free frame, never eaten
+      }
+    }
+
+    // --- hit-dash: landing a hit schedules a dash ~0.1s later toward the
+    // held keys. A buffered manual dodge wins (the player wants i-frames).
+    if (this.pendingDashT > 0) {
+      this.pendingDashT -= dt;
+      if (this.pendingDashT <= 0) {
+        this.pendingDashT = 0;
+        if (this.dodgeBufT <= 0 && this.state !== 'dodge') this.tryHitDash();
       }
     }
 
@@ -73,6 +90,12 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
 
   // ---------- free states ----------
   updateFree(dt) {
+    // buffered dodge fires the moment we're free (retried while on cooldown)
+    if (this.dodgeBufT > 0 && this.now >= this.dodgeReadyAt) {
+      this.dodgeBufT = 0;
+      this.startDodge(this.now);
+      return;
+    }
     const mx = this.scene.inputMoveX || 0;   // set by scene before update()
     const my = this.scene.inputMoveY || 0;
     if (mx || my) {
@@ -128,6 +151,22 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     if (this.ghostT > 0.07) { this.ghostT = 0; this.scene.ghost(this); }
   }
 
+  // ---------- hit-dash ----------
+  // Earned by landing a hit: a repositioning dash toward the currently held
+  // keys. No i-frames and no dodge-cooldown cost — that's the Space tool's job.
+  tryHitDash() {
+    const mx = this.scene.inputMoveX || 0;
+    const my = this.scene.inputMoveY || 0;
+    if (!mx && !my) return;               // nothing held — stay put
+    const len = Math.hypot(mx, my) || 1;
+    this.dodgeDir.set(mx / len, my / len);
+    this.state = 'dodge';
+    this.stateT = 0;
+    this.ghostT = 0;
+    this.chainQueued = false;
+    this.scene.dustPuff(this.x, this.y + 10, 4);
+  }
+
   // ---------- light combo ----------
   startLight() {
     this.hitIdx = this.chainT > 0 ? Math.min(this.hitIdx + 1, 2) : 0;
@@ -149,9 +188,10 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       this.swingHit = true;
       this.lungeSp = TUNE.lightLunge[this.hitIdx] / 0.1;
       this.lungeT = 0.1;
-      this.scene.applyArcHit(
+      const hits = this.scene.applyArcHit(
         TUNE.lightRange[this.hitIdx], TUNE.lightCone[this.hitIdx],
         TUNE.lightDmg[this.hitIdx], 190, TUNE.stopLight, false);
+      if (hits > 0) this.pendingDashT = 0.1;   // dash ~0.1s after the hit lands
     }
     if (this.stateT >= TUNE.lightTimes[this.hitIdx]) {
       this.state = 'idle';
@@ -183,7 +223,8 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     if (!this.swingHit) {
       this.swingHit = true;
       this.blade.clearTint();
-      this.scene.applyArcHit(TUNE.heavyRange, TUNE.heavyCone, TUNE.heavyDmg, 320, TUNE.stopHeavy, true);
+      const hits = this.scene.applyArcHit(TUNE.heavyRange, TUNE.heavyCone, TUNE.heavyDmg, 320, TUNE.stopHeavy, true);
+      if (hits > 0) this.pendingDashT = 0.1;   // dash ~0.1s after the hit lands
       this.scene.spawnSlash(this, true);
       this.body.setVelocity(Math.cos(this.facing) * 200, Math.sin(this.facing) * 200);
       this.followT = 0.12;

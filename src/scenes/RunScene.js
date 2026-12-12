@@ -392,11 +392,11 @@ export class RunScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(k.ESC)) { this.scene.start('Title'); return; }
     if (Phaser.Input.Keyboard.JustDown(k.E)) this.tryTithe(time);
 
-    // hitstop: world freezes, lamp flicker continues
-    if (time < this.freezeUntil) {
-      this.lampSys.update(this.player, dt);
-      return;
-    }
+    // lamp + darkness animate EVERY frame (hitstop freezes the world, not the light)
+    this.lampSys.update(this.player, dt);
+
+    // hitstop: world freezes, but the lamp keeps flickering above
+    if (time < this.freezeUntil) return;
 
     this.player.update(time, dt, input);
     for (const e of this.enemies) {
