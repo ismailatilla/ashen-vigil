@@ -1,0 +1,29 @@
+# 🕯️ Ashen Vigil
+
+> Top-down action roguelite in a kingdom sealed mid-eclipse.
+> Carry the last ember down the ash strata — or let the world stay hushed.
+
+**Status:** M0 — design phase. Playable slice lands milestone by milestone (see [DESIGN.md §8](DESIGN.md)).
+
+- **Tech:** Phaser 3 + Vite · plain ES modules · procedural pixel art · Web Audio synth · zero-cost stack (MIT)
+- **Play:** https://ismailatilla.github.io/ashen-vigil/ (after first deploy)
+- **Design document:** [DESIGN.md](DESIGN.md) — the living spec; open questions at the bottom
+
+## Run locally
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # → docs/  (GitHub Pages serves main/docs)
+```
+
+## Controls (planned)
+
+- **Keyboard:** WASD/arrows move · J or mouse = light attack · K = heavy · Space = dodge · Esc = pause
+- **Touch:** virtual joystick + 3 buttons (mobile-first, like Ashes of the Eclipse Blade)
+
+## Sibling project
+
+Thematic cousin, different world: [Ashes of the Eclipse Blade](https://github.com/ismailatilla/ashes-of-the-eclipse-blade) — the 4-chapter side-scrolling action platformer this game's mood is drawn from.
+
+License: MIT — see [LICENSE](LICENSE).
