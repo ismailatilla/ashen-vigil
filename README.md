@@ -3,7 +3,7 @@
 > Top-down action roguelite in a kingdom sealed mid-eclipse.
 > Carry the last ember down the ash strata — or let the world stay hushed.
 
-**Status:** M0 — design phase. Playable slice lands milestone by milestone (see [DESIGN.md §8](DESIGN.md)).
+**Status:** M1 — chamber feel (movement + dodge + strike + Ember Lamp light). Design locked — see [DESIGN.md](DESIGN.md) (§9 decisions: concept A, new world Vespera, Hades-forgiving difficulty, EN text, 15-25 min runs).
 
 - **Tech:** Phaser 3 + Vite · plain ES modules · procedural pixel art · Web Audio synth · zero-cost stack (MIT)
 - **Play:** https://ismailatilla.github.io/ashen-vigil/ (after first deploy)

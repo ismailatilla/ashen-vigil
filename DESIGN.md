@@ -1,6 +1,6 @@
 # ASHEN VIGIL — Tasarım Dokümanı
 
-**v0.1 · 2026-12-12 · Durum: M0 — onay bekleyen taslak (yaşayan spec)**
+**v0.2 · 2026-12-12 · Durum: M1 in progress — v0.1 kararları kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
@@ -133,14 +133,15 @@ ashen-vigil/
   README.md · LICENSE · package.json · vite.config.js · index.html
   docs/                ← build çıktısı (Pages; ilk deploy'da dolar)
   src/
-    main.js            ← Phaser boot + scene registry
-    core/              ← BootScene, HubScene, RunScene, save.js, constants.js
-    entities/          ← player.js, enemies/, boss/, props.js
-    systems/           ← combat.js, lamp.js, tide.js, cinders.js, rooms.js, loot.js
-    data/              ← cinders.js, weapons.js, enemies.js, rooms.js, lore.js, ascensions.js
-    art/               ← pixel factory (prosedürel texture'lar), palette.js
-    audio/             ← synth.js (SFX), ambient.js
-    ui/                ← hud.js, hub.js, menus.js, touch.js
+    main.js            ← Phaser boot + scene registry + __err hook
+    core/constants.js  ← VIEW, PALETTE, TUNE (tüm tuning tek dosyada)
+    scenes/            ← TitleScene, ChamberScene (test odası → RunScene precursor); M2+: Hub, Run
+    entities/          ← player.js (Vigil), dummy.js; M2+: enemies/, M3: boss/
+    systems/           ← lamp.js (karanlık + ışık + HUD bar); M2+: rooms/loot, M3: tide, M4: cinders
+    art/textures.js    ← prosedürel pixel-art texture factory (harici asset yok)
+    data/              ← M2+: cinders/weapons/enemies/rooms/lore/ascensions
+    audio/             ← M5: synth.js (SFX), ambient.js
+    ui/                ← M2+: hud.js, menus.js, touch.js (M1 klavye-only)
 ```
 
 ---
@@ -157,8 +158,8 @@ ashen-vigil/
 
 Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 
-- **M0** — repo, tasarım dokümanı, title'da açılan scaffold, Pages iskeleti. ← *bu commit*
-- **M1** — hareket + dodge + strike feel (boş test odası), lamba ışığı render. **Kapı: "feel" onayın.**
+- **M0** ✅ — repo, tasarım dokümanı, title scaffold, Pages canlı (2026-12-12)
+- **M1** ⟳ — hareket + dodge + strike feel (boş test odası), lamba ışığı render. **Kapı: "feel" onayın.**
 - **M2** — oda üretimi + 4 düşman tipi + dövüş döngüsü + tithes.
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.
@@ -166,12 +167,12 @@ Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 
 ---
 
-## 9. Açık Sorular (onay bekliyor)
+## 9. Kararlar — KİLİTLİ (2026-12-12)
 
-1. **Konsept:** A · Ashen Vigil onaylandı mı? (B · Metroidvania / C · Soulslike düello / D · Deckbuilder pivot'ları hâlâ masada.)
-2. **Evren:** Yeni dünya (Vespera) mı, Ashes'in Vaelor'unda spinoff mu?
-3. **Zorluk hedefi:** Hades affedici mi, Dead Cells sert mi?
-4. **Oyun içi dil:** İngilizce (Ashes gibi) mi, Türkçe mi?
-5. **Run uzunluğu:** 15–25 dk uygun mu?
+1. **Konsept:** ✅ **A · Ashen Vigil** — top-down action roguelite (B/C/D pivot'ları kapandı).
+2. **Evren:** ✅ **Yeni dünya · Vespera** — Ashes/Vaelor'dan bağımsız; tema akrabalığı yeterli.
+3. **Zorluk:** ✅ **Hades affedici** — sonuçları: bol i-frame'li dodge (0.26s), cömert chain buffer (0.5s), hızlı düşman respawn'ı, anında ölüm/ceza mekanikleri yok; zorluk düşman yoğunluğundan ve Eclipse Tide'dan gelir.
+4. **Oyun içi dil:** ✅ **İngilizce** — tüm in-game metin EN (bu doküman TR kalır).
+5. **Run uzunluğu:** ✅ **15–25 dk**.
 
-Cevaplar bu dokümana işlenecek; doküman yaşayan spec — her milestone'da güncellenecek.
+Doküman yaşayan spec — her milestone'da güncellenir.
