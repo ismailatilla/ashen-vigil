@@ -31,6 +31,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     this.lungeT = 0;
     this.lungeSp = 0;
     this.pendingDashT = 0;               // hit-dash: seconds until the earned dash fires
+    this.hitDashMem = new Phaser.Math.Vector2(0, 0);   // last direction pressed during the window
     this.dodgeBufT = 0;                  // buffered dodge (s of game time — pauses in hitstop), never eaten
     this.now = 0;                        // scene time, refreshed every update()
     this.followT = 0;
@@ -68,10 +69,17 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       }
     }
 
-    // --- hit-dash: landing a hit schedules a dash after TUNE.hitDashDelay,
-    // toward whatever keys are held at THAT moment. A buffered manual dodge
-    // wins (the player wants i-frames).
+    // --- hit-dash: landing a hit schedules a dash after TUNE.hitDashDelay.
+    // Direction: keys held at the window's END; any direction pressed anywhere
+    // in the window is remembered, so tap-and-release still counts. A buffered
+    // manual dodge wins (the player wants i-frames).
     if (this.pendingDashT > 0) {
+      const wmx = this.scene.inputMoveX || 0;
+      const wmy = this.scene.inputMoveY || 0;
+      if (wmx || wmy) {
+        const wlen = Math.hypot(wmx, wmy) || 1;
+        this.hitDashMem.set(wmx / wlen, wmy / wlen);
+      }
       this.pendingDashT -= dt;
       if (this.pendingDashT <= 0) {
         this.pendingDashT = 0;
@@ -158,9 +166,14 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
   tryHitDash() {
     const mx = this.scene.inputMoveX || 0;
     const my = this.scene.inputMoveY || 0;
-    if (!mx && !my) return;               // nothing held — stay put
-    const len = Math.hypot(mx, my) || 1;
-    this.dodgeDir.set(mx / len, my / len);
+    let dx = mx, dy = my;
+    if (!dx && !dy && (this.hitDashMem.x || this.hitDashMem.y)) {
+      dx = this.hitDashMem.x;            // released before the window ended —
+      dy = this.hitDashMem.y;            // the remembered direction still counts
+    }
+    if (!dx && !dy) return;              // no direction given in the window — stay put
+    const len = Math.hypot(dx, dy) || 1;
+    this.dodgeDir.set(dx / len, dy / len);
     this.state = 'dodge';
     this.stateT = 0;
     this.ghostT = 0;
@@ -192,7 +205,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       const hits = this.scene.applyArcHit(
         TUNE.lightRange[this.hitIdx], TUNE.lightCone[this.hitIdx],
         TUNE.lightDmg[this.hitIdx], 190, TUNE.stopLight, false);
-      if (hits > 0) this.pendingDashT = TUNE.hitDashDelay;   // dash TUNE.hitDashDelay after the hit
+      if (hits > 0) { this.pendingDashT = TUNE.hitDashDelay; this.hitDashMem.set(0, 0); }
     }
     if (this.stateT >= TUNE.lightTimes[this.hitIdx]) {
       this.state = 'idle';
@@ -225,7 +238,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
       this.swingHit = true;
       this.blade.clearTint();
       const hits = this.scene.applyArcHit(TUNE.heavyRange, TUNE.heavyCone, TUNE.heavyDmg, 320, TUNE.stopHeavy, true);
-      if (hits > 0) this.pendingDashT = TUNE.hitDashDelay;   // dash TUNE.hitDashDelay after the hit
+      if (hits > 0) { this.pendingDashT = TUNE.hitDashDelay; this.hitDashMem.set(0, 0); }
       this.scene.spawnSlash(this, true);
       this.body.setVelocity(Math.cos(this.facing) * 200, Math.sin(this.facing) * 200);
       this.followT = 0.12;
