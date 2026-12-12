@@ -1,6 +1,6 @@
 # ASHEN VIGIL — Tasarım Dokümanı
 
-**v0.5 · 2026-12-12 · Durum: M2a (run döngüsü) ship — sıradaki M2b (Grave Tender/Pale Warden + tithes), M1+M1.1 onaylı, kararlar kilitli (yaşayan spec)**
+**v0.6 · 2026-12-12 · Durum: M2b ship — Grave Tender + Pale Warden + Ember Tithes + denge; sıradaki M3 (Eclipse Tide + boss), M1+M1.1+M2a onaylı, kararlar kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
@@ -162,7 +162,7 @@ Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 - **M1** ✅ (2026-12-12) — hareket + dodge + strike feel, lamba ışığı render. Kapı: "feel" onaylandı.
 - **M1.1** ✅ (2026-12-12) — mobil: floating sanal joystick (sol yarı) + LIGHT/HEAVY/DODGE edge-triggered dokunuş butonları (sağ), `input.activePointers: 3` çoklu dokunuş, DOM fullscreen butonu (⛶) + landscape lock denemesi, portrait+coarse pointer'da "rotate device" overlay, `touch-action: none` + safe-area. Sürüm 0.1.1-m1.
 - **M2a** ✅ (2026-12-12) — RunScene: seeded oda grafiği (12 oda, tek-ekran arena + kapı geçişi; kompozisyon derinlikle ölçeklenir: 2-5 husk, i≥2'de acolyte), Ashen Husk (yakın dövüş sürüsü, contact CD) + Choir Acolyte (menzil hymn mermisi + panik kaçış), lamba=can (hasar → ışık daralır, odalar arası devredilir), lamp oil pickup + düşürme (%22), GameOver 'THE EMBER FADES' + runComplete 'CLEANSED' → Title. Sürüm 0.2.0-m2a. **Dersler:** Phaser group-vs-sprite overlap callback'i arg1 olarak sprite'ı verir (mermisi değil) → mermi isabeti update'te mesafe kontrolü;RAF safety net (main.js): tek kötü kare döngüyü dondurmasın. **Parlaklık geçişi (0.2.1):** darkAlpha 0.90→0.62, lightRadius 170→240, düşük-lamba tabanı 0.45→0.58, brazierRadius 54→88, Husk kor-göz parıltısı (depth 1002, karanlığın üstünde).
-- **M2b** — Grave Tender (0.6s telegraf şarj) + Pale Warden (elite, kalkan sadece ağır vuruşla kırılır) + Ember Tithes (sunak odaları: lamba %'sini kor olarak sun → boost/cinder/şifa) + denge.
+- **M2b** ✅ (2026-12-12) — Grave Tender (stalk → 0.6s altın telegraf + glow halkası, yön kilitli → 340px/s düz şarj, tek isabet 14 hasar, telegraf/şarj sırasında vuruş = stagger, şarj duvara bloklanır) + Pale Warden (elite 2.5×, hafif vuruşlar spark'la savurulur, ağır vuruş kalkanı kırar + 24 hasar, 3s açık pencere, 5s sonra kalkan regen, açıkken +%30 hız, soluk aura) + Ember Tithes (oda 3/7/10: sunak, lamba %25'sini sun → %50 şifa 1.5×iade / %50 ember zeal +30% hasar 18s; düşük lambada ret; tek sefer; E tuşu / sunağa dokun) + §4.1 karanlık çift-kenar (lamba <%40 → düşman hasarı +%25). Kompozisyon: i≥4 tender, i≥6 warden. Sürüm 0.3.0-m2b.
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.
 - **M5** — ses, art polish, achievement'ler, codex, denge → **v0.1 deploy**.

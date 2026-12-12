@@ -35,6 +35,8 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
     this.ghostT = 0;
     this.dodgeDir = new Phaser.Math.Vector2(0, -1);
     this.lamp = TUNE.lampMax;
+    this.dmgMult = 1;                    // ember zeal (tithe reward)
+    this.zelUntil = 0;
   }
 
   update(time, dt, input) {
@@ -233,6 +235,7 @@ export class Vigil extends Phaser.Physics.Arcade.Sprite {
 
     // y-sort + i-frame shimmer
     this.setDepth(this.y + 8);
+    this.setTint(this.dmgMult > 1 ? 0xffe0b0 : 0xffffff);   // zeal warm glow
     if (this.state !== 'dodge') this.setAlpha(time < this.iframesUntil ? 0.8 : 1);
   }
 }

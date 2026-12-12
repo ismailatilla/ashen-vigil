@@ -3,7 +3,7 @@
 > Top-down action roguelite in a kingdom sealed mid-eclipse.
 > Carry the last ember down the ash strata — or let the world stay hushed.
 
-**Status:** M2a shipped — run loop (12 seeded rooms, Ashen Husk + Choir Acolyte, lamp=health, oil pickups, death/clear screens) on top of M1 chamber feel + M1.1 mobile (touch controls, fullscreen). Design locked — see [DESIGN.md](DESIGN.md) (§9 decisions: concept A, new world Vespera, Hades-forgiving difficulty, EN text, 15-25 min runs).
+**Status:** M2b shipped — run loop with Grave Tender (telegraphed charge), Pale Warden (shielded elite — only heavy strikes break the bulwark), Ember Tithe altars (offer lamp % → heal or zeal) and the dark double-edge (low lamp = harder-hitting foes). On top of M1 chamber feel + M1.1 mobile + M2a run loop. Design locked — see [DESIGN.md](DESIGN.md) (§9 decisions: concept A, new world Vespera, Hades-forgiving difficulty, EN text, 15-25 min runs).
 
 - **Tech:** Phaser 3 + Vite · plain ES modules · procedural pixel art · Web Audio synth · zero-cost stack (MIT)
 - **Play:** https://ismailatilla.github.io/ashen-vigil/

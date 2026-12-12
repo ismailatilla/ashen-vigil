@@ -62,4 +62,10 @@ export const TUNE = {
   oilHeal: 12,           // lamp oil pickup: heals lamp
   oilDropChance: 0.22,   // enemy oil drop chance (generous, §9.3)
   mercyIFrames: 500,     // ms grace after a hit lands (Hades-forgiving)
+  // M2b: Grave Tender (telegraphed charge), Pale Warden (shielded elite),
+  // Ember Tithe (altar: offer lamp % → heal / zeal). §4.1 dark double-edge:
+  // below 40% lamp, enemies deal +25% damage (applied in RunScene.damagePlayer)
+  tender: { hp: 30, speed: 62, chargeRange: 300, telegraph: 0.6, chargeTime: 0.55, chargeSpeed: 340, recover: 0.7, cd: 2.6, dmg: 14, touchR: 20, kbRes: 0.3 },
+  warden: { hp: 44, speed: 58, keepDist: 26, dmg: 12, touchR: 22, kbRes: 0.75, vulnTime: 3.0, shieldRegen: 5.0 },
+  tithe: { offerPct: 0.25, healMul: 1.5, zealMult: 1.3, zealTime: 18 },
 };

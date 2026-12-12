@@ -1,5 +1,8 @@
 // Seeded run generation (DESIGN.md §3: 12–15 room graph; M2a = linear chain
 // of single-screen arenas). Deterministic per seed — reproducible runs.
+// M2b: composition adds Grave Tenders (from room 5) and Pale Wardens (from
+// room 7 — elites), plus Ember Tithe altar rooms (deterministic indices):
+// enemy-free breather rooms where a % of the lamp can be offered at the altar.
 
 export function makeRng(seed) {
   let s = seed >>> 0;
@@ -22,15 +25,32 @@ const LAYOUTS = [
   [[200, 160, 32, 64], [760, 400, 32, 64], [480, 280, 32, 64]], // scattered
 ];
 
+// Ember Tithe rooms (0-based). Skipped automatically on shorter runs.
+const TITHE_ROOMS = [3, 7, 10];
+
 export function generateRun(seed, roomCount = 12) {
   const rng = makeRng(seed);
   const rooms = [];
   for (let i = 0; i < roomCount; i++) {
+    // --- tithe room: open layout, altar center, no enemies, oil flanks
+    if (TITHE_ROOMS.includes(i)) {
+      rooms.push({
+        layout: [],
+        enemies: [],
+        oil: [[360, 330], [600, 330]],
+        type: 'tithe',
+        altar: [480, 262],
+      });
+      continue;
+    }
+
     const layout = LAYOUTS[Math.floor(rng() * LAYOUTS.length)];
 
     // composition scales with depth, capped (Hades-forgiving: density, not spikes)
     const husks = i === 0 ? 2 : Math.min(2 + Math.floor(i / 3), 5);
     const acolytes = i < 2 ? 0 : Math.min(1 + Math.floor((i - 2) / 4), 3);
+    const tenders = i < 4 ? 0 : Math.min(1 + Math.floor((i - 4) / 4), 2);
+    const wardens = i < 6 ? 0 : Math.min(1 + Math.floor((i - 6) / 5), 2);
 
     const enemies = [];
     const place = (type) => {
@@ -52,6 +72,8 @@ export function generateRun(seed, roomCount = 12) {
     };
     for (let h = 0; h < husks; h++) place('husk');
     for (let a = 0; a < acolytes; a++) place('acolyte');
+    for (let t = 0; t < tenders; t++) place('tender');
+    for (let w = 0; w < wardens; w++) place('warden');
 
     // pre-placed lamp oil in ~45% of rooms (rest comes from drops)
     const oil = [];

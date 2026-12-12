@@ -154,6 +154,15 @@ export function buildTextures(scene) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
   });
 
+  // --- pale glow: 128×128 (additive) — shield auras (tinting 'glow' blue goes muddy)
+  tex(scene, 'glowPale', 128, 128, (ctx) => {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(190,215,240,0.5)');
+    g.addColorStop(0.5, 'rgba(150,185,225,0.2)');
+    g.addColorStop(1, 'rgba(150,185,225,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+  });
+
   // --- particles
   tex(scene, 'spark', 4, 4, (ctx) => { px(ctx, 0, 0, 4, 4, CSS.ember); px(ctx, 1, 1, 2, 2, '#ffe9c9'); });
   tex(scene, 'dust', 3, 3, (ctx) => { px(ctx, 0, 0, 3, 3, CSS.ashLight); });
@@ -221,5 +230,57 @@ export function buildTextures(scene) {
     px(ctx, 2, 5, 4, 3, CSS.ember);           // oil inside
     px(ctx, 2, 4, 2, 1, CSS.gold);
     alphaPx(ctx, 1, 3, 6, 6, CSS.gold, 0.15);
+  });
+
+  // --- M2b: Grave Tender, Pale Warden, Ember Tithe altar ---
+  // Grave Tender: 12×16 hooded sexton — bone apron, ember lantern, coal eyes
+  tex(scene, 'tender', 12, 16, (ctx) => {
+    px(ctx, 2, 5, 8, 9, '#2e2836');             // long coat
+    px(ctx, 1, 7, 10, 6, '#2e2836');
+    px(ctx, 9, 5, 2, 9, '#211c28');             // shadow side
+    alphaPx(ctx, 4, 7, 4, 6, CSS.bone, 0.7);    // bone apron
+    alphaPx(ctx, 4, 9, 4, 1, '#b8ae9c', 0.8);
+    px(ctx, 2, 1, 8, 4, '#211c28');             // deep hood
+    px(ctx, 3, 2, 6, 3, '#211c28');
+    px(ctx, 4, 3, 4, 2, '#0c0c12');             // face shadow
+    alphaPx(ctx, 4, 3, 1, 1, CSS.ember, 0.95);  // coal eyes
+    alphaPx(ctx, 7, 3, 1, 1, CSS.ember, 0.95);
+    px(ctx, 0, 9, 2, 2, CSS.bone);              // lantern hand
+    px(ctx, 0, 11, 2, 3, CSS.emberDim);         // lantern flame body
+    px(ctx, 10, 8, 2, 6, '#211c28');            // grave-tool arm
+    alphaPx(ctx, 2, 13, 8, 2, CSS.night, 0.55);
+  });
+
+  // Pale Warden: 14×18 broad elite — bone helm, pale bulwark slab
+  tex(scene, 'warden', 14, 18, (ctx) => {
+    px(ctx, 3, 6, 8, 10, '#3a3a46');            // heavy plate
+    px(ctx, 2, 8, 10, 7, '#32323e');
+    px(ctx, 10, 6, 2, 10, '#26262f');           // shadow side
+    px(ctx, 3, 6, 8, 1, CSS.ashLight);          // shoulder highlight
+    px(ctx, 4, 1, 6, 5, '#c9c2b2');             // bone helm
+    px(ctx, 5, 3, 1, 2, CSS.night);             // eye slits
+    px(ctx, 8, 3, 1, 2, CSS.night);
+    alphaPx(ctx, 4, 1, 6, 1, CSS.bone, 0.9);
+    px(ctx, 0, 5, 3, 11, '#8f9bab');            // shield slab
+    px(ctx, 0, 5, 1, 11, '#b8c4d4');            // shield edge highlight
+    alphaPx(ctx, 1, 8, 2, 5, CSS.bone, 0.5);    // shield emblem
+    px(ctx, 4, 16, 6, 2, '#26262f');            // boots
+    alphaPx(ctx, 3, 14, 8, 2, CSS.night, 0.5);
+  });
+
+  // Ember Tithe altar: 20×24 plinth, offering slab, ember bowl
+  tex(scene, 'altar', 20, 24, (ctx) => {
+    px(ctx, 2, 18, 16, 4, '#26262f');           // base
+    px(ctx, 4, 8, 12, 10, CSS.wall);            // column
+    px(ctx, 4, 8, 2, 10, '#3a3a46');            // light edge
+    px(ctx, 14, 8, 2, 10, CSS.night);           // shadow edge
+    px(ctx, 2, 4, 16, 4, '#32323e');            // offering slab
+    px(ctx, 2, 4, 16, 1, CSS.bevel);
+    px(ctx, 6, 2, 8, 3, '#20202e');             // bowl
+    px(ctx, 7, 1, 6, 2, CSS.emberDim);          // coals
+    px(ctx, 8, 0, 2, 2, CSS.ember);             // flame
+    px(ctx, 10, 0, 2, 1, CSS.gold);
+    alphaPx(ctx, 5, 6, 10, 1, CSS.gold, 0.3);
+    alphaPx(ctx, 4, 12, 12, 1, CSS.emberDim, 0.35);   // rune seam
   });
 }

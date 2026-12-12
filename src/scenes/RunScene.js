@@ -4,6 +4,8 @@ import { buildTextures } from '../art/textures.js';
 import { Vigil } from '../entities/player.js';
 import { Husk } from '../entities/enemies/husk.js';
 import { Acolyte } from '../entities/enemies/acolyte.js';
+import { Tender } from '../entities/enemies/tender.js';
+import { Warden } from '../entities/enemies/warden.js';
 import { LampSystem } from '../systems/lamp.js';
 import { TouchControls } from '../systems/touch.js';
 import { generateRun, makeRng } from '../systems/rooms.js';
@@ -76,11 +78,16 @@ export class RunScene extends Phaser.Scene {
     }).setOrigin(0.5, 1).setDepth(2000);
 
     // input (keyboard + mouse + touch — one merge, M1.1 pattern)
-    this.keys = this.input.keyboard.addKeys('W,A,S,D,J,K,ESC,UP,DOWN,LEFT,RIGHT,SPACE,SHIFT');
+    this.keys = this.input.keyboard.addKeys('W,A,S,D,J,K,E,ESC,UP,DOWN,LEFT,RIGHT,SPACE,SHIFT');
     this.mouseLight = false;
     this.mouseHeavy = false;
     if (this.input.mouse) this.input.mouse.disableContextMenu();
     this.input.on('pointerdown', (p) => {
+      // touch/mouse: tapping the altar interacts (mobile tithe path)
+      if (this.altar && !this.titheDone &&
+          Phaser.Math.Distance.Between(p.worldX, p.worldY, this.altar.x, this.altar.y) < 70) {
+        this.tryTithe(this.time.now);
+      }
       if (p.wasTouch) return;
       if (p.leftButtonDown()) this.mouseLight = true;
       else if (p.rightButtonDown()) this.mouseHeavy = true;
@@ -98,6 +105,9 @@ export class RunScene extends Phaser.Scene {
     for (const p of this.projs || []) p.destroy();
     for (const o of this.oils || []) o.destroy();
     for (const d of this.decor || []) d.destroy();
+    if (this.altar) { this.altar.destroy(); this.altar = null; }
+    if (this.altarGlow) { this.altarGlow.destroy(); this.altarGlow = null; }
+    if (this.altarText) { this.altarText.destroy(); this.altarText = null; }
     this.walls.clear(true, true);
     this.enemyGroup.clear(true, false);
 
@@ -139,7 +149,10 @@ export class RunScene extends Phaser.Scene {
     // enemies
     this.enemies = [];
     for (const e of room.enemies) {
-      const inst = e.type === 'husk' ? new Husk(this, e.x, e.y) : new Acolyte(this, e.x, e.y);
+      const inst = e.type === 'husk' ? new Husk(this, e.x, e.y)
+        : e.type === 'acolyte' ? new Acolyte(this, e.x, e.y)
+        : e.type === 'tender' ? new Tender(this, e.x, e.y)
+        : new Warden(this, e.x, e.y);
       this.enemies.push(inst);
       this.enemyGroup.add(inst);
     }
@@ -147,6 +160,22 @@ export class RunScene extends Phaser.Scene {
     // lamp oil pickups
     this.oils = room.oil.map(([ox, oy]) =>
       this.add.image(ox, oy, 'oil').setScale(2).setDepth(oy));
+
+    // Ember Tithe altar (M2b §4.1): enemy-free room; offer lamp % for a reward
+    this.titheDone = false;
+    if (room.type === 'tithe' && room.altar) {
+      const [ax, ay] = room.altar;
+      this.altar = this.add.image(ax, ay, 'altar').setScale(2).setDepth(ay);
+      this.altarGlow = this.add.image(ax, ay - 16, 'glow')
+        .setBlendMode(Phaser.BlendModes.ADD).setScale(0.5).setAlpha(0.5).setDepth(1001);
+      this.altarText = this.add.text(ax, ay - 60, '', {
+        fontFamily: 'monospace', fontSize: '10px', color: '#ffd27a',
+      }).setOrigin(0.5).setDepth(2000);
+    } else {
+      this.altar = null;
+      this.altarGlow = null;
+      this.altarText = null;
+    }
 
     // projectiles
     this.projs = [];
@@ -175,7 +204,8 @@ export class RunScene extends Phaser.Scene {
       if (Math.abs(ang) > Phaser.Math.DegToRad(coneDeg / 2)) continue;
       const hx = p.x + Math.cos(p.facing) * Math.min(dist, range);
       const hy = p.y + Math.sin(p.facing) * Math.min(dist, range);
-      e.hit(dmg, Math.cos(p.facing), Math.sin(p.facing), kb);
+      const mult = this.player.dmgMult || 1;   // ember zeal (tithe reward)
+      e.hit(dmg * mult, Math.cos(p.facing), Math.sin(p.facing), kb, heavy);
       this.sparks.explode(heavy ? 16 : 9, hx, hy);
       hits++;
     }
@@ -225,10 +255,48 @@ export class RunScene extends Phaser.Scene {
     this.tweens.add({ targets: g, alpha: 0, duration: 280, onComplete: () => g.destroy() });
   }
 
+  // Ember Tithe (DESIGN.md §4.1): offer 25% of the lamp at the altar.
+  // Reward roll: heal (1.5× returned) or ember zeal (+30% damage, 18s).
+  tryTithe(time) {
+    if (!this.altar || this.titheDone || this.over || this.transitioning) return;
+    const p = this.player;
+    if (Phaser.Math.Distance.Between(p.x, p.y, this.altar.x, this.altar.y) > 90) return;
+    const pay = Math.ceil(p.lamp * TUNE.tithe.offerPct);
+    if (p.lamp - pay < 10) {
+      const warn = this.add.text(p.x, p.y - 30, 'too little ember to offer', {
+        fontFamily: 'monospace', fontSize: '10px', color: '#d94f2b',
+      }).setOrigin(0.5).setDepth(2001);
+      this.tweens.add({ targets: warn, alpha: 0, duration: 1200, onComplete: () => warn.destroy() });
+      return;
+    }
+    p.lamp -= pay;
+    this.lampSys.setLamp(p.lamp);
+    this.titheDone = true;
+    this.altar.setAlpha(0.45);
+    this.burst(this.altar.x, this.altar.y - 16, 16);
+    let msg;
+    if (this.rng() < 0.5) {
+      const back = Math.round(pay * TUNE.tithe.healMul);
+      p.lamp = Math.min(TUNE.lampMax, p.lamp + back);
+      this.lampSys.setLamp(p.lamp);
+      msg = 'the ember returns (+' + back + ')';
+    } else {
+      p.dmgMult = TUNE.tithe.zealMult;
+      p.zelUntil = time + TUNE.tithe.zealTime * 1000;
+      msg = 'ember zeal: +' + Math.round((TUNE.tithe.zealMult - 1) * 100) + '% damage';
+    }
+    const t = this.add.text(this.altar.x, this.altar.y - 60, msg, {
+      fontFamily: 'monospace', fontSize: '11px', color: '#ffd27a',
+    }).setOrigin(0.5).setDepth(2001);
+    this.tweens.add({ targets: t, y: t.y - 20, alpha: 0, duration: 1800, onComplete: () => t.destroy() });
+  }
+
   // ---------- lamp = health ----------
   damagePlayer(dmg, time) {
     if (this.over) return;
     if (time < this.player.iframesUntil) return;   // dodge / mercy i-frames
+    // §4.1 dark double-edge: below 40% lamp, foes strike 25% harder
+    if (this.player.lamp / TUNE.lampMax < 0.4) dmg = Math.round(dmg * 1.25);
     this.player.lamp = Math.max(0, this.player.lamp - dmg);
     this.lampSys.setLamp(this.player.lamp);
     this.player.iframesUntil = time + TUNE.mercyIFrames;
@@ -322,6 +390,7 @@ export class RunScene extends Phaser.Scene {
     this.inputMoveY = input.moveY;
 
     if (Phaser.Input.Keyboard.JustDown(k.ESC)) { this.scene.start('Title'); return; }
+    if (Phaser.Input.Keyboard.JustDown(k.E)) this.tryTithe(time);
 
     // hitstop: world freezes, lamp flicker continues
     if (time < this.freezeUntil) {
@@ -376,6 +445,19 @@ export class RunScene extends Phaser.Scene {
       if (Phaser.Math.Distance.Between(this.doorExit.x, this.doorExit.y, this.player.x, this.player.y) < 46) {
         this.nextRoom();
       }
+    }
+    // ember zeal expiry + altar prompt
+    if (this.player.dmgMult > 1 && time > this.player.zelUntil) {
+      this.player.dmgMult = 1;
+      this.burst(this.player.x, this.player.y, 6);
+    }
+    if (this.altarText) {
+      const near = Phaser.Math.Distance.Between(this.player.x, this.player.y, this.altar.x, this.altar.y) < 90;
+      const want = (!this.titheDone && near)
+        ? (this.touch.enabled ? 'tap the altar · offer 25% of lamp' : 'press E · offer 25% of lamp')
+        : '';
+      if (this.altarText.text !== want) this.altarText.setText(want);
+      if (this.altarGlow) this.altarGlow.setAlpha(this.titheDone ? 0.08 : 0.4 + 0.15 * Math.sin(time / 260));
     }
     this.stateText.setText(this.cleared ? 'the door is open →' : 'foes remaining: ' + alive);
   }
