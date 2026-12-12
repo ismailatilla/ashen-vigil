@@ -1,6 +1,6 @@
 # ASHEN VIGIL — Tasarım Dokümanı
 
-**v0.3 · 2026-12-12 · Durum: M1 + M1.1 (mobil touch/fullscreen) ship — kararlar kilitli (yaşayan spec)**
+**v0.4 · 2026-12-12 · Durum: M2a (run döngüsü) in progress — M1+M1.1 ship & onaylı, kararlar kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
@@ -159,9 +159,10 @@ ashen-vigil/
 Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 
 - **M0** ✅ — repo, tasarım dokümanı, title scaffold, Pages canlı (2026-12-12)
-- **M1** ⟳ — hareket + dodge + strike feel (boş test odası), lamba ışığı render. **Kapı: "feel" onayın.**
+- **M1** ✅ (2026-12-12) — hareket + dodge + strike feel, lamba ışığı render. Kapı: "feel" onaylandı.
 - **M1.1** ✅ (2026-12-12) — mobil: floating sanal joystick (sol yarı) + LIGHT/HEAVY/DODGE edge-triggered dokunuş butonları (sağ), `input.activePointers: 3` çoklu dokunuş, DOM fullscreen butonu (⛶) + landscape lock denemesi, portrait+coarse pointer'da "rotate device" overlay, `touch-action: none` + safe-area. Sürüm 0.1.1-m1.
-- **M2** — oda üretimi + 4 düşman tipi + dövüş döngüsü + tithes.
+- **M2a** ⟳ — RunScene: seeded oda grafiği (12 oda, tek-ekran arena + kapı geçişi), Ashen Husk + Choir Acolyte, lamba=can entegrasyonu (düşman hasarı → ışık daralır), lamp oil pickup, GameOver→Title.
+- **M2b** — Grave Tender (0.6s telegraf şarj) + Pale Warden (elite, kalkan sadece ağır vuruşla kırılır) + Ember Tithes (sunak odaları: lamba %'sini kor olarak sun → boost/cinder/şifa) + denge.
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.
 - **M5** — ses, art polish, achievement'ler, codex, denge → **v0.1 deploy**.
