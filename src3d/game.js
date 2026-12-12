@@ -10,7 +10,7 @@ import { generateRun, makeRng } from '../src/systems/rooms.js';
 import { buildArt } from './art.js';
 import { Vigil, Husk, Acolyte, Tender, Warden, S, wx3, wz3 } from './entities.js';
 
-export const VERSION = '0.4.0-true3d';
+export const VERSION = '0.4.1-true3d';
 const WALL_H = 0.75;          // wall extrusion height (3D units)
 const TEX_S = S;              // alias
 
@@ -48,9 +48,12 @@ export class Game {
     this.camera.getWorldDirection(this.fwd);
     this.fwd.y = 0; this.fwd.normalize();
 
-    // --- lights: dim ambient dusk + lamp (player) + braziers (per room)
-    this.scene.add(new THREE.AmbientLight(0x353050, 0.9));
-    this.lampLight = new THREE.PointLight(0xffa050, 3.4, 8, 1.0);
+    // --- lights: readable-but-moody fill + lamp (player) + braziers (per room)
+    // (0.4.1: "çok karanlık" geçişi — hemisferik gökyüzü dolgusu zemin/duvar
+    //  okunurluğunu ambient ile birlikte taşıyor; lamba hâlâ oyunun kalbi)
+    this.scene.add(new THREE.AmbientLight(0x555070, 1.2));
+    this.scene.add(new THREE.HemisphereLight(0x9a94c0, 0x403a58, 1.4));
+    this.lampLight = new THREE.PointLight(0xffa050, 6.5, 9, 1.15);
     this.scene.add(this.lampLight);
 
     // --- art + shared textures
@@ -364,8 +367,8 @@ export class Game {
     this.transitioning = false;
     window.__av.room = i;
     const g = this.roomGroup;
-    const wallMat = new THREE.MeshLambertMaterial({ color: 0x26262f });
-    const pillarMat = new THREE.MeshLambertMaterial({ color: 0x30303c });
+    const wallMat = new THREE.MeshLambertMaterial({ color: 0x32323e });
+    const pillarMat = new THREE.MeshLambertMaterial({ color: 0x3e3e4c });
 
     const addBox = (cx, cy, w, h, mat, height = WALL_H) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w * TEX_S, height, h * TEX_S), mat);
@@ -399,7 +402,7 @@ export class Game {
       const glow = this.makeGlow(this.art.glow, 0.55, 0.5);
       glow.position.set(wx3(bx), 0.55, wz3(by));
       g.add(glow);
-      const light = new THREE.PointLight(0xff7a29, 8, TUNE.brazierRadius * TEX_S * 1.15, 1.8);
+      const light = new THREE.PointLight(0xff7a29, 13, TUNE.brazierRadius * TEX_S * 1.45, 1.4);
       light.position.set(wx3(bx), 0.8, wz3(by));
       g.add(light);
       this.brazLights.push(light);
@@ -459,7 +462,7 @@ export class Game {
       this.altarGlow = this.makeGlow(this.art.glow, 0.5, 0.5);
       this.altarGlow.position.set(wx3(ax), 0.85, wz3(ay));
       g.add(this.altarGlow);
-      this.altarLight = new THREE.PointLight(0xffd27a, 7, 3.6, 1.8);
+      this.altarLight = new THREE.PointLight(0xffd27a, 10, 4.2, 1.4);
       this.altarLight.position.set(wx3(ax), 1.0, wz3(ay));
       g.add(this.altarLight);
     } else {
@@ -812,13 +815,13 @@ export class Game {
     const frac = Math.max(0, p.lamp / TUNE.lampMax);
     const flick = 1 + 0.06 * Math.sin(t / 90) + 0.04 * Math.sin(t / 37);
     this.lampLight.position.set(wx3(p.x), 0.9, wz3(p.y));
-    this.lampLight.distance = TUNE.lightRadius * (0.58 + 0.42 * frac) * TEX_S * 1.25;
-    this.lampLight.intensity = 3.4 * (0.7 + 0.3 * frac) * flick;
+    this.lampLight.distance = TUNE.lightRadius * (0.58 + 0.42 * frac) * TEX_S * 1.45;
+    this.lampLight.intensity = 6.5 * (0.7 + 0.3 * frac) * flick;
 
-    // brazier flicker
+    // brazier flicker (wider, softer pools after the brightness pass)
     if (this.brazLights) {
       this.brazLights.forEach((L, i) => {
-        L.intensity = 8 * (1 + 0.16 * Math.sin(t / 120 + i * 2.4));
+        L.intensity = 13 * (1 + 0.16 * Math.sin(t / 120 + i * 2.4));
       });
     }
     // door glow pulse when open

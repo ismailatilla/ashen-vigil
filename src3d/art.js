@@ -18,18 +18,19 @@ export function buildArt() {
   const art = {};
 
   // --- floor: 32×32 flagstone (tiled with RepeatWrapping)
+  // 0.4.1 brightness pass: base lifted out of near-black so the arena reads
   art.floorTile = make(32, 32, (ctx) => {
-    px(ctx, 0, 0, 32, 32, CSS.ashDark);
-    px(ctx, 0, 0, 32, 1, CSS.night);
-    px(ctx, 0, 0, 1, 32, CSS.night);
-    alphaPx(ctx, 16, 0, 1, 32, CSS.night, 0.5);
-    alphaPx(ctx, 0, 16, 32, 1, CSS.night, 0.5);
+    px(ctx, 0, 0, 32, 32, '#3c3c48');
+    px(ctx, 0, 0, 32, 1, '#26262f');
+    px(ctx, 0, 0, 1, 32, '#26262f');
+    alphaPx(ctx, 16, 0, 1, 32, '#2a2a34', 0.55);
+    alphaPx(ctx, 0, 16, 32, 1, '#2a2a34', 0.55);
     const r = rng(7);
     for (let i = 0; i < 30; i++) {
       const x = 1 + Math.floor(r() * 30), y = 1 + Math.floor(r() * 30);
-      alphaPx(ctx, x, y, 1, 1, r() > 0.5 ? CSS.ash : CSS.night, 0.35 + r() * 0.3);
+      alphaPx(ctx, x, y, 1, 1, r() > 0.5 ? '#4a4a58' : '#2e2e3a', 0.35 + r() * 0.3);
     }
-    ctx.strokeStyle = CSS.night; ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = '#2a2a34'; ctx.globalAlpha = 0.5;
     ctx.beginPath(); ctx.moveTo(5, 27); ctx.lineTo(12, 20); ctx.lineTo(11, 12); ctx.stroke();
     ctx.globalAlpha = 1;
   });
