@@ -1,6 +1,6 @@
 # ASHEN VIGIL — Tasarım Dokümanı
 
-**v0.4 · 2026-12-12 · Durum: M2a (run döngüsü) in progress — M1+M1.1 ship & onaylı, kararlar kilitli (yaşayan spec)**
+**v0.5 · 2026-12-12 · Durum: M2a (run döngüsü) ship — sıradaki M2b (Grave Tender/Pale Warden + tithes), M1+M1.1 onaylı, kararlar kilitli (yaşayan spec)**
 **Repo:** github.com/ismailatilla/ashen-vigil · **Lisans:** MIT · **Stack:** Phaser 3 + Vite
 
 > "Güneş, bir tutulmanın ortasında öldü. Son bekçi, son koru taşıyor."
@@ -161,7 +161,7 @@ Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 - **M0** ✅ — repo, tasarım dokümanı, title scaffold, Pages canlı (2026-12-12)
 - **M1** ✅ (2026-12-12) — hareket + dodge + strike feel, lamba ışığı render. Kapı: "feel" onaylandı.
 - **M1.1** ✅ (2026-12-12) — mobil: floating sanal joystick (sol yarı) + LIGHT/HEAVY/DODGE edge-triggered dokunuş butonları (sağ), `input.activePointers: 3` çoklu dokunuş, DOM fullscreen butonu (⛶) + landscape lock denemesi, portrait+coarse pointer'da "rotate device" overlay, `touch-action: none` + safe-area. Sürüm 0.1.1-m1.
-- **M2a** ⟳ — RunScene: seeded oda grafiği (12 oda, tek-ekran arena + kapı geçişi), Ashen Husk + Choir Acolyte, lamba=can entegrasyonu (düşman hasarı → ışık daralır), lamp oil pickup, GameOver→Title.
+- **M2a** ✅ (2026-12-12) — RunScene: seeded oda grafiği (12 oda, tek-ekran arena + kapı geçişi; kompozisyon derinlikle ölçeklenir: 2-5 husk, i≥2'de acolyte), Ashen Husk (yakın dövüş sürüsü, contact CD) + Choir Acolyte (menzil hymn mermisi + panik kaçış), lamba=can (hasar → ışık daralır, odalar arası devredilir), lamp oil pickup + düşürme (%22), GameOver 'THE EMBER FADES' + runComplete 'CLEANSED' → Title. Sürüm 0.2.0-m2a. **Dersler:** Phaser group-vs-sprite overlap callback'i arg1 olarak sprite'ı verir (mermisi değil) → mermi isabeti update'te mesafe kontrolü;RAF safety net (main.js): tek kötü kare döngüyü dondurmasın.
 - **M2b** — Grave Tender (0.6s telegraf şarj) + Pale Warden (elite, kalkan sadece ağır vuruşla kırılır) + Ember Tithes (sunak odaları: lamba %'sini kor olarak sun → boost/cinder/şifa) + denge.
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.

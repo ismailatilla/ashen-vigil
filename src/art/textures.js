@@ -157,4 +157,69 @@ export function buildTextures(scene) {
   // --- particles
   tex(scene, 'spark', 4, 4, (ctx) => { px(ctx, 0, 0, 4, 4, CSS.ember); px(ctx, 1, 1, 2, 2, '#ffe9c9'); });
   tex(scene, 'dust', 3, 3, (ctx) => { px(ctx, 0, 0, 3, 3, CSS.ashLight); });
+
+  // --- M2a: enemies & props ---
+  // Ashen Husk: 12×14 hunched ash-revenant, dim ember eyes
+  tex(scene, 'husk', 12, 14, (ctx) => {
+    px(ctx, 2, 4, 8, 8, CSS.ash);             // hunched torso
+    px(ctx, 1, 6, 10, 5, CSS.ashDark);
+    px(ctx, 3, 3, 6, 2, '#45454f');           // back highlight
+    alphaPx(ctx, 4, 6, 1, 5, CSS.night, 0.5); // ash cracks
+    alphaPx(ctx, 7, 5, 1, 6, CSS.night, 0.4);
+    px(ctx, 4, 4, 1, 1, CSS.emberDim);        // ember eyes
+    px(ctx, 7, 4, 1, 1, CSS.emberDim);
+    px(ctx, 1, 9, 2, 4, CSS.ashDark);         // dragging arms
+    px(ctx, 9, 9, 2, 4, CSS.ashDark);
+    alphaPx(ctx, 2, 12, 8, 2, CSS.night, 0.6);
+  });
+
+  // Choir Acolyte: 12×16 robed singer, bone mask, void trim
+  tex(scene, 'acolyte', 12, 16, (ctx) => {
+    px(ctx, 2, 5, 8, 9, CSS.voidP);           // robe
+    px(ctx, 1, 8, 10, 6, CSS.voidP);
+    px(ctx, 9, 5, 2, 9, '#1e1229');           // shadow side
+    alphaPx(ctx, 2, 9, 8, 1, '#3d2a52', 0.8);
+    alphaPx(ctx, 2, 12, 8, 1, '#3d2a52', 0.6);
+    px(ctx, 3, 1, 6, 5, CSS.bone);            // pale mask
+    px(ctx, 4, 2, 1, 2, CSS.night);           // eye slits
+    px(ctx, 7, 2, 1, 2, CSS.night);
+    alphaPx(ctx, 3, 5, 6, 1, '#b8ae9c', 0.8);
+    px(ctx, 2, 0, 8, 2, '#1e1229');           // hood
+    alphaPx(ctx, 3, 1, 6, 1, CSS.voidP, 0.9);
+    px(ctx, 0, 6, 2, 2, CSS.bone);            // raised singing hands
+    px(ctx, 10, 6, 2, 2, CSS.bone);
+    alphaPx(ctx, 2, 14, 8, 2, CSS.night, 0.5);
+  });
+
+  // hymn projectile: 8×8 additive orb
+  tex(scene, 'proj', 8, 8, (ctx) => {
+    const g = ctx.createRadialGradient(4, 4, 0, 4, 4, 4);
+    g.addColorStop(0, 'rgba(255,243,214,1)');
+    g.addColorStop(0.4, 'rgba(255,210,122,0.9)');
+    g.addColorStop(1, 'rgba(255,210,122,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 8, 8);
+  });
+
+  // door: 32×56 arch, dark seam
+  tex(scene, 'door', 32, 56, (ctx) => {
+    px(ctx, 0, 0, 32, 56, CSS.wall);
+    px(ctx, 4, 8, 24, 48, '#101018');         // opening
+    px(ctx, 4, 8, 24, 2, CSS.ashDark);
+    alphaPx(ctx, 6, 10, 20, 44, CSS.night, 0.8);
+    px(ctx, 0, 0, 32, 8, CSS.ashDark);        // frame stones
+    px(ctx, 0, 0, 32, 1, CSS.bevel);
+    px(ctx, 2, 8, 2, 48, CSS.ashDark);
+    px(ctx, 28, 8, 2, 48, CSS.ashDark);
+    alphaPx(ctx, 10, 20, 12, 20, CSS.gold, 0.10);
+  });
+
+  // lamp oil: 8×10 flask, ember glow
+  tex(scene, 'oil', 8, 10, (ctx) => {
+    px(ctx, 3, 0, 2, 2, CSS.ashDark);         // cork
+    px(ctx, 2, 2, 4, 1, '#20202e');
+    px(ctx, 1, 3, 6, 6, '#2a2438');           // glass
+    px(ctx, 2, 5, 4, 3, CSS.ember);           // oil inside
+    px(ctx, 2, 4, 2, 1, CSS.gold);
+    alphaPx(ctx, 1, 3, 6, 6, CSS.gold, 0.15);
+  });
 }

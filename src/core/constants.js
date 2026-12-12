@@ -54,4 +54,12 @@ export const TUNE = {
   // hitstop (ms)
   stopLight: 60,
   stopHeavy: 95,
+  // --- M2a: run + enemies (DESIGN.md §3, §4.3) ---
+  runRooms: 12,
+  husk:    { hp: 24, speed: 74, dmg: 8, touchR: 20, touchCD: 0.9, kbRes: 0.35 },
+  acolyte: { hp: 18, speed: 92, dmg: 10, keepDist: 200, fireCD: 2.3,
+             projSpeed: 155, panicDist: 115, panicTime: 1.5, projLife: 3.4 },
+  oilHeal: 12,           // lamp oil pickup: heals lamp
+  oilDropChance: 0.22,   // enemy oil drop chance (generous, §9.3)
+  mercyIFrames: 500,     // ms grace after a hit lands (Hades-forgiving)
 };

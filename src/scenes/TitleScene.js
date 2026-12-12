@@ -62,7 +62,7 @@ export class TitleScene extends Phaser.Scene {
       fontFamily: 'monospace', fontSize: '10px', color: '#5a5a64',
     }).setOrigin(0.5);
 
-    const go = () => this.scene.start('Chamber');
+    const go = () => this.scene.start('Run');   // M2a: title → run (Chamber stays as dev scene)
     this.input.keyboard.once('keydown', go);
     this.input.once('pointerdown', go);
   }
