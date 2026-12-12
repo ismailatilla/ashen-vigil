@@ -168,6 +168,7 @@ Ashes ritmi: her milestone = push + canlı sayfa + kullanıcı playtest'i.
 - **0.3.2** (2026-12-12) — hit-dash penceresi 0.1s → **0.2s** (`TUNE.hitDashDelay`): tuş değiştirip kaçma zamanı dar geliyordu; pencere artık savurma bitiminden ~0.05s sonra, gerçek sürede ~0.26s (hitstop sayacı durdurduğu için).
 - **0.3.3** (2026-12-12) — pencere **1.0s**'e çıkarıldı (kullanıcı isteği: geniş tepki süresi). Her isabet sayacı yeniden 1.0s'e sarar; vuruşun 1s sonunda o an basılı tuşlar yönine dash atar, tuş yoksa dash yok.
 - **0.3.4** (2026-12-12) — **yön hafızası:** eskiden yalnız pencerenin SON karesinde basılı tutulan tuş sayılıyordu; tuşe basıp bırakmak dash'i iptal ediyordu ("tuşları algılamıyor" şikâyeti). Artık pencere boyunca basılan son yön hatırlanır — sonda tuş basılıysa o, değilse hatırlanan yön determinir; pencerede hiç yön verilmezse dash yok.
+- **0.3.5** (2026-12-12) — **hit-dash görünürliği:** 1s pencere boyunca oyuncunun etrafında altın "armed" hâlesi atar (additive glow, depth 1002 — karartmanın üstünde); hâle pencere kapanarken yoğunlaşır, dash atınca kaybolur. Mekanik artık görünmez değil: vur → hâle yan → 1s sonra dash. (Playtest notu: mobilde dokunmatik emülasyon kaybı testleri yanıltıyordu — TouchManager yoksa `input.touch=null` olur, tüm dokunuşlar mouse yoluna düşer ve `wasTouch` guard'ı joystick/butonları öldürür; gerçek telefonda bu durum yok.)
 - **M3** — Eclipse Tide + boss (The Hushed Saint).
 - **M4** — cinder'lar + meta hub + ascensions + save + armory.
 - **M5** — ses, art polish, achievement'ler, codex, denge → **v0.1 deploy**.

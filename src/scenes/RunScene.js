@@ -395,6 +395,24 @@ export class RunScene extends Phaser.Scene {
     // lamp + darkness animate EVERY frame (hitstop freezes the world, not the light)
     this.lampSys.update(this.player, dt);
 
+    // hit-dash armed halo: visible gold pulse while the earned dash charges,
+    // so the 1s window is never invisible. Rides above the darkness layer.
+    const pd = this.player.pendingDashT;
+    if (pd > 0 && !this.over && !this.transitioning) {
+      if (!this.dashRing) {
+        this.dashRing = this.add.image(0, 0, 'glow')
+          .setBlendMode(Phaser.BlendModes.ADD).setDepth(1002).setTint(0xffd27a);
+      }
+      const k = pd / TUNE.hitDashDelay;               // 1 -> 0, window closing
+      const pulse = 0.5 + 0.5 * Math.sin(time / 55);
+      this.dashRing.setVisible(true)
+        .setPosition(this.player.x, this.player.y)
+        .setScale(0.26 + 0.12 * pulse)
+        .setAlpha(0.16 + 0.34 * (1 - k) + 0.14 * pulse);
+    } else if (this.dashRing) {
+      this.dashRing.setVisible(false);
+    }
+
     // hitstop: world freezes, but the lamp keeps flickering above
     if (time < this.freezeUntil) return;
 
