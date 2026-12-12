@@ -58,7 +58,7 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
     this.tweens.add({ targets: press, alpha: 0.25, duration: 900, yoyo: true, repeat: -1 });
 
-    this.add.text(W / 2, H - 22, 'design document: DESIGN.md · Phaser 3 + Vite · MIT', {
+    this.add.text(W / 2, H - 22, 'v' + ((window.__av && window.__av.version) || '?') + ' · design document: DESIGN.md · Phaser 3 + Vite · MIT', {
       fontFamily: 'monospace', fontSize: '10px', color: '#5a5a64',
     }).setOrigin(0.5);
 
