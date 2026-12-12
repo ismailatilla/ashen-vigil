@@ -10,7 +10,7 @@ import { generateRun, makeRng } from '../src/systems/rooms.js';
 import { buildArt } from './art.js';
 import { Vigil, Husk, Acolyte, Tender, Warden, S, wx3, wz3 } from './entities.js';
 
-export const VERSION = '0.4.1-true3d';
+export const VERSION = '0.4.2-true3d';
 const WALL_H = 0.75;          // wall extrusion height (3D units)
 const TEX_S = S;              // alias
 

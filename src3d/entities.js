@@ -38,6 +38,7 @@ export function collideCircle(px, py, r, boxes) {
 class Sprite3D {
   constructor(game, texCanvas, wPx, hPx, scale) {
     this.game = game;
+    this.baseEmissive = 0x000000;   // enemies get a faint self-glow so they never read as pure black
     this.wPx = wPx; this.hPx = hPx; this.baseScale = scale;
     this.mat = new THREE.MeshLambertMaterial({
       map: game.tex(texCanvas), alphaTest: 0.5, transparent: true,
@@ -69,7 +70,7 @@ class Sprite3D {
     if (this.flashUntil && this.game.time < this.flashUntil) {
       this.mat.emissive.setHex(this.flashColor);
     } else if (this.flashUntil) {
-      this.mat.emissive.setHex(0x000000);
+      this.mat.emissive.setHex(this.baseEmissive);
       this.flashUntil = 0;
     }
   }
@@ -373,10 +374,13 @@ class Enemy3D extends Sprite3D {
 export class Husk extends Enemy3D {
   constructor(game, x, y) {
     super(game, x, y, game.art.husk, 12, 14, TUNE.husk);
+    this.baseEmissive = 0x1c1208; this.mat.emissive.setHex(this.baseEmissive);
     this.touchAt = 0;
     this.wobble = Math.random() * Math.PI * 2;
-    this.eyeGlow = game.makeGlow(game.art.glow, 0.28, 0.58);
+    this.eyeGlow = game.makeGlow(game.art.glow, 0.44, 0.7);
+    this.aura = game.makeGlow(game.art.glow, 0.42, 0.15);
     game.scene.add(this.eyeGlow);
+    game.scene.add(this.aura);
   }
   updateAI(time, dt, player) {
     if (!this.tickSpawn(dt)) { this.vx = 0; this.vy = 0; return; }
@@ -391,7 +395,9 @@ export class Husk extends Enemy3D {
     // eye glow rides above the scene (additive plane, billboarded)
     const h = 14 * 2 * S;
     this.eyeGlow.position.set(wx3(this.x), h * 0.72, wz3(this.y));
-    this.eyeGlow.material.opacity = 0.5 + 0.14 * Math.sin(time / 180 + this.wobble);
+    this.eyeGlow.material.opacity = 0.68 + 0.16 * Math.sin(time / 180 + this.wobble);
+    this.aura.position.set(wx3(this.x), h * 0.45, wz3(this.y));
+    this.aura.position.addScaledVector(this.game.fwd, -0.08);   // camera bias — no z-fight with body
     if (d < this.tune.touchR + 8 && time > this.touchAt) {
       this.touchAt = time + this.tune.touchCD * 1000;
       this.game.damagePlayer(this.tune.dmg, time);
@@ -399,16 +405,20 @@ export class Husk extends Enemy3D {
     }
     this.syncAI(time, dt, player);
   }
-  dispose() { super.dispose(); this.game.scene.remove(this.eyeGlow); }
+  dispose() { super.dispose(); this.game.scene.remove(this.eyeGlow); this.game.scene.remove(this.aura); }
 }
 
 // ---------- Choir Acolyte ----------
 export class Acolyte extends Enemy3D {
   constructor(game, x, y) {
     super(game, x, y, game.art.acolyte, 12, 16, TUNE.acolyte);
+    this.baseEmissive = 0x120e1e; this.mat.emissive.setHex(this.baseEmissive);
     this.fireAt = game.time + TUNE.acolyte.fireCD * 1000 * (0.6 + Math.random() * 0.8);
     this.panicUntil = 0;
     this.strafe = Math.random() < 0.5 ? 1 : -1;
+    this.maskPhase = Math.random() * Math.PI * 2;
+    this.maskGlow = game.makeGlow(game.art.glowPale, 0.34, 0);
+    game.scene.add(this.maskGlow);
   }
   updateAI(time, dt, player) {
     if (!this.tickSpawn(dt)) { this.vx = 0; this.vy = 0; return; }
@@ -435,21 +445,29 @@ export class Acolyte extends Enemy3D {
       this.game.spawnProj(this.x, this.y, Math.atan2(dy, dx), t.projSpeed, t.dmg);
       this.flash(0xffd27a, 80);
     }
+    // bone-mask shimmer — cool pale glint so acolytes read in the dark
+    const h = 16 * 2 * S;
+    this.maskGlow.position.set(wx3(this.x), h * 0.78, wz3(this.y));
+    this.maskGlow.material.opacity = 0.24 + 0.1 * Math.sin(time / 240 + this.maskPhase);
     this.syncAI(time, dt, player);
   }
+  dispose() { super.dispose(); this.game.scene.remove(this.maskGlow); }
 }
 
 // ---------- Grave Tender ----------
 export class Tender extends Enemy3D {
   constructor(game, x, y) {
     super(game, x, y, game.art.tender, 12, 16, TUNE.tender);
+    this.baseEmissive = 0x181008; this.mat.emissive.setHex(this.baseEmissive);
     this.phase = 'stalk';
     this.phaseUntil = 0;
     this.nextChargeAt = game.time + 1800 + Math.random() * 1200;
     this.chargeDir = { x: 0, y: 0 };
     this.chargeHit = false;
     this.tellGlow = game.makeGlow(game.art.glow, 0.45, 0);
+    this.eyeGlow = game.makeGlow(game.art.glow, 0.3, 0);
     game.scene.add(this.tellGlow);
+    game.scene.add(this.eyeGlow);
   }
   updateAI(time, dt, player) {
     if (!this.tickSpawn(dt)) { this.vx = 0; this.vy = 0; return; }
@@ -511,6 +529,11 @@ export class Tender extends Enemy3D {
       }
     }
     this.facing = Math.atan2(this.chargeDir.y || dy, this.chargeDir.x || dx);
+    // ember eyes: dim while stalking, flare through tell/charge
+    const hE = 16 * 2 * S;
+    this.eyeGlow.position.set(wx3(this.x), hE * 0.72, wz3(this.y));
+    this.eyeGlow.material.opacity = this.phase === 'stalk' ? 0.3 + 0.08 * Math.sin(time / 220)
+      : this.phase === 'tell' ? 0.55 : this.phase === 'charge' ? 0.68 : 0.25;
     this.syncAI(time, dt, player);
   }
   hit(dmg, dirX, dirY, kb, heavy) {
@@ -523,13 +546,14 @@ export class Tender extends Enemy3D {
     }
     return r;
   }
-  dispose() { super.dispose(); this.game.scene.remove(this.tellGlow); }
+  dispose() { super.dispose(); this.game.scene.remove(this.tellGlow); this.game.scene.remove(this.eyeGlow); }
 }
 
 // ---------- Pale Warden ----------
 export class Warden extends Enemy3D {
   constructor(game, x, y) {
     super(game, x, y, game.art.warden, 14, 18, TUNE.warden, 2.5);   // elite size
+    this.baseEmissive = 0x10141c; this.mat.emissive.setHex(this.baseEmissive);
     this.shielded = true;
     this.regenAt = 0;
     this.touchAt = 0;
@@ -555,7 +579,7 @@ export class Warden extends Enemy3D {
 
     const h = 18 * 2.5 * S;
     this.shieldGlow.position.set(wx3(this.x), h * 0.5, wz3(this.y));
-    this.shieldGlow.material.opacity = this.shielded ? 0.52 + 0.14 * Math.sin(time / 300) : 0;
+    this.shieldGlow.material.opacity = this.shielded ? 0.64 + 0.16 * Math.sin(time / 300) : 0;
 
     if (d < t.touchR + 8 && time > this.touchAt) {
       this.touchAt = time + 1000;
